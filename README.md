@@ -12,7 +12,7 @@ website and a rolling GitHub status issue.
 - The example input check runs on the [LAMMPS buildbot](https://ci.lammps.org)
   for every merge, and its results are taken from the public REST API of the
   buildbot (`tools/fetch_buildbot.py`, see below), as are the unit tests of
-  13 of its builders and the statistics of the buildbot card.
+  15 of its builders and the statistics of the buildbot card.
 - The full regression tests are no longer run in GitHub Actions but on a
   dedicated machine with a much more complete LAMMPS configuration, and
   published on download.lammps.org (`tools/fetch_regression.py`, see below).
@@ -543,13 +543,15 @@ above), for the builders in `buildbotdata.UNITTEST_BUILDERS`:
 - under the names of the GitHub Actions configurations they replaced in
   November 2026, so that their history goes on: `kokkos-serial-double`,
   `-mixed`, and `-single` (builders of the same names), `linux-x86_64-bigbig`
-  (`gcc-bigbig`), `linux-x86_64-fftsingle` (`gcc-fftsingle`), and
-  `windows-msvc`.  The builds are not the same as on GitHub Actions (Rocky
+  (`gcc-bigbig`), `linux-x86_64-fftsingle` (`gcc-fftsingle`), `windows-msvc`,
+  and `macos-arm64`; and `linux-arm64` in December 2026, which runs on two
+  Raspberry Pi 5.  The builds are not the same as on GitHub Actions (Rocky
   Linux 10 with GCC 14, MPI in some of them; see the guide of the buildbot),
   so the first run of the buildbot in each of them lists tests that came or
-  went.  `tools/ingest_actions.py` no longer takes these configurations from
-  the workflows (`BUILDBOT_CONFIGS`), so that a workflow that still runs does
-  not add a second run of each merge;
+  went (`linux-arm64` lost the Fortran, Python, and `geturl` tests).
+  `tools/ingest_actions.py` no longer takes these configurations from the
+  workflows (`BUILDBOT_CONFIGS`), so that a workflow that still runs does not
+  add a second run of each merge;
 - and the ones no other source covers: `linux-x86_64-basic` (`gcc-basic`, the
   packages of the basic preset only), `linux-x86_64-alma9` (`gcc11-alma9`,
   AlmaLinux 9 with GCC 11 and the oldest CMake LAMMPS accepts),

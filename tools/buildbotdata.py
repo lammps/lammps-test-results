@@ -63,13 +63,14 @@ WEEK = 7
 
 # the unit test results taken from builds of develop (tools/fetch_buildbot.py):
 # builder -> configuration of the unit-tests suite.  the first ones continue
-# the configurations that came from GitHub Actions until November 2026, under
-# the same names, so that their history goes on (tools/ingest_actions.py takes
-# them from there no more); the others are covered by no other source.  the
-# builders that another source covers more broadly are left out: those of the
-# GPU machine (its nightly runs, six builds), kokkos-openmp-* (the OpenCL
-# builds of the GPU machine), intel-mkl (the oneAPI run of rstudio, with Intel
-# MPI), macos-x86_64 (the macOS 12 VM with OpenMP of the coverage machine)
+# the configurations that came from GitHub Actions until November 2026
+# (linux-arm64: December 2026), under the same names, so that their history
+# goes on (tools/ingest_actions.py takes them from there no more); the others
+# are covered by no other source.  the builders that another source covers
+# more broadly are left out: those of the GPU machine (its nightly runs, six
+# builds), kokkos-openmp-* (the OpenCL builds of the GPU machine), intel-mkl
+# (the oneAPI run of rstudio, with Intel MPI), macos-x86_64 (the macOS 12 VM
+# with OpenMP of the coverage machine)
 UNITTEST_BUILDERS = {
     'kokkos-serial-double': 'kokkos-serial-double',
     'kokkos-serial-mixed': 'kokkos-serial-mixed',
@@ -78,6 +79,7 @@ UNITTEST_BUILDERS = {
     'gcc-fftsingle': 'linux-x86_64-fftsingle',
     'windows-msvc': 'windows-msvc',
     'macos-arm64': 'macos-arm64',
+    'linux-arm64': 'linux-arm64',
     'gcc-basic': 'linux-x86_64-basic',
     'gcc11-alma9': 'linux-x86_64-alma9',
     'clang-cxx17': 'linux-x86_64-clang',

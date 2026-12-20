@@ -525,7 +525,6 @@ def overdue_mark(state, suite):
 CI_REPO = 'lammps/lammps'
 CI_BRANCH = 'develop'
 CI_BADGES_GITHUB = (
-    ('Linux ARM64', 'unittest-arm64.yml'),
     ('Linux FFTW3 MPI', 'unittest-fftw.yaml'),
     ('KOKKOS OpenMP', 'kokkos-regression.yaml'),
     ('No VLA', 'check-vla.yml'),
@@ -545,6 +544,7 @@ CI_BADGES_BUILDBOT = (
     (17, 'Linux GCC 14 w/ BIGBIG', 'gcc-bigbig'),
     (19, 'Linux GCC 14 w/ FFT_SINGLE', 'gcc-fftsingle'),
     (25, 'Linux GCC 11 on RHEL 9', 'gcc11-alma9'),
+    (70, 'Linux GCC 14 on ARM64', 'linux-arm64'),
     (16, 'Linux Intel oneAPI w/ MKL', 'intel-mkl'),
     ( 6, 'Linux GPU/CUDA 12.9, double precision', 'gpu-cuda-double'),
     ( 4, 'Linux GPU/OpenCL, mixed precision', 'gpu-opencl-mixed'),
