@@ -13,14 +13,14 @@ website and a rolling GitHub status issue.
   for every merge, and its results are taken from the public REST API of the
   buildbot (`tools/fetch_buildbot.py`, see below), as are the unit tests of
   15 of its builders and the statistics of the buildbot card.
-- The full regression tests are no longer run in GitHub Actions but on a
-  dedicated machine with a much more complete LAMMPS configuration, and
-  published on download.lammps.org (`tools/fetch_regression.py`, see below).
-  The same input decks are run in four configurations: `serial` (one MPI
-  task), `parallel` (4 MPI tasks), `openmp` (2 MPI tasks with 2 OpenMP
-  threads each, through the OPENMP package), and `kokkos` (the same through
-  KOKKOS/OpenMP).
-- The same machine runs the unit tests in its native GCC build of x86_64
+- The full regression tests run on the LAMMPS buildbot after every merge
+  into `develop`, with a much more complete LAMMPS configuration than GitHub
+  Actions could compile, and their results are taken from its REST API as
+  well (`tools/fetch_regression.py`, see below). The same input decks are
+  run in four configurations: `serial` (one MPI task), `parallel` (4 MPI
+  tasks), `openmp` (2 MPI tasks with 2 OpenMP threads each, through the
+  OPENMP package), and `kokkos` (the same through KOKKOS/OpenMP).
+- A dedicated machine runs the unit tests in its native GCC build of x86_64
   Linux and publishes them as a JUnit XML file next to the coverage report
   (`tools/fetch_unittest.py`, see below). That build has a far more complete
   package selection than the GitHub Actions runners compile, so it covers
@@ -36,10 +36,10 @@ website and a rolling GitHub status issue.
   INTEL package and KOKKOS/OpenMP, and publishes them the same way
   (`tools/fetch_unittest.py`, see below).
 - The [update workflow](.github/workflows/update.yml) in this repository
-  ingests new artifacts (`tools/ingest_actions.py`), the example input checks
-  of the buildbot (`tools/fetch_buildbot.py`), and the latest published
-  regression and unit test results (`tools/fetch_regression.py`,
-  `tools/fetch_unittest.py`), records when the branches those were run on
+  ingests new artifacts (`tools/ingest_actions.py`), the example input checks,
+  unit tests, and regression tests of the buildbot (`tools/fetch_buildbot.py`,
+  `tools/fetch_regression.py`), and the latest published unit test results
+  (`tools/fetch_unittest.py`), records when the branches those were run on
   last moved (`tools/fetch_pushes.py`), archives one `run.json`
   per run under `data/<suite>/<runid>/`, rebuilds the website
   (`generator/build_site.py`), deploys it to GitHub Pages, and updates the
@@ -125,15 +125,21 @@ harness had the word `runtest` as what they are (see below).
 
 ## Full regression tests
 
-`tools/fetch_regression.py` archives the results published as
-<https://download.lammps.org/coverage/serial.json> and the corresponding
-`parallel.json`, `openmp.json`, and `kokkos.json` (the `-summary.md` and
-`-regression.xml` files next to them show the same data and are not ingested,
-since the JSON is a superset of both). The file name is what identifies the
-configuration: the `config_file` property does not, three of the four share
-`config.yaml`, and only the title of the run spells the difference out - which
-is why the status issue carries it alongside the suite name where it says more
-than the name does (`rundata.config_label()`).
+`tools/fetch_regression.py` archives the results of the buildbot builders
+`regression-serial`, `regression-parallel`, `regression-openmp`, and
+`regression-kokkos`: the step `regression` of each build keeps the `run.json`
+of its run as the log `json` (the log `junit` next to it shows the same data
+and is not ingested, since the JSON is a superset of it). It reads the
+complete builds of `develop` of the last 7 days (`--days`), as
+`tools/fetch_buildbot.py` does, but not the builds of pull requests, which
+have builders of their own; a build fails only when LAMMPS did not compile or
+the set of runs is incomplete, and has no results then. The runs archived
+before December 2026 came from a dedicated machine that published them on
+download.lammps.org. The builder is what identifies the configuration: the
+`config_file` property names a file of the test harness, and only the title of
+the run spells the difference out - which is why the status issue carries it
+alongside the suite name where it says more than the name does
+(`rundata.config_label()`).
 
 That title is a shorthand, though (`MPI+OpenMP`, `KOKKOS/OpenMP`), and it says
 nothing about the decomposition. The website therefore does not repeat it on
@@ -143,38 +149,33 @@ where the order the configurations are listed in comes from
 (`rundata.CONFIG_ORDER`: serial, parallel, openmp, kokkos - by what each adds
 to the one before, not alphabetically).
 
-Only the most recent run is published, so a run that is not picked up
-before the next one replaces it is lost; the runs are gated by changes in the
-monitored branch, though, so unchanged results simply stay in place. Since the
-published files are rewritten even when no new test run happened, ingestion
-deduplicates on the generation time and commit recorded in the file rather
-than on its modification time.
+Ingestion deduplicates on the generation time and commit recorded in the
+results, so a build that is read again changes nothing.
 
 Beyond that, the archive keeps one run per commit, since every archived run is
-a bar of the trend on the dashboard. The test machine only runs when the
-monitored branch has changed, so a commit that is published twice was run
-again while the test scripts themselves were being worked on: those results
-replace the run archived for that commit
-(`rundata.archived_with_commit()`, the new run is written before the old one
-is removed), and where they repeat its every verdict as well they are not
-archived at all - that is a re-publication rather than a run.
+a bar of the trend on the dashboard. A commit is built more than once only by
+a forced build, e.g. while the test scripts or the settings of the builders
+are being worked on, and of those builds only the newest is read: its results
+replace the run archived for that commit (`rundata.archived_with_commit()`,
+the new run is written before the old one is removed), and where they repeat
+its every verdict as well they are not archived at all - that is a rerun
+rather than a change.
 
 The commit and the branch are read from the `commit` and `branch` metadata
 fields, and recovered from the `git_info` property where those are missing;
 that property is also the source of the git describe string kept as
 `version`. The website and the status issue read the commit as `sha`.
 
-The run id is stamped with the `generated` time where that carries a time
-zone, and with the publication time from the `Last-Modified` header where it
-does not: a `generated` field without a zone is in the local time of the test
-machine and cannot be compared with the UTC stamps of the runs ingested from
-GitHub Actions.
+The run id is stamped with the `generated` time, which is in UTC, and with
+the start of the build where it carries no time zone. The run records the
+build page as its `run_url` and the log as its `source_url`.
 
 ### Tests that run out of time
 
 A test that hits the time limit of the test harness is reported as an error
 like any other, with a message ending in `timeout (<n>s expired)`. Whether it
-expires depends on the limit in force (180 s serial, 60 s for the others), on
+expires depends on the limit in force (set in the configuration file of the
+harness: 180 s for `parallel`, 240 s for the others), on
 how many tests run beside it, and on the machine - so it says nothing about
 the code. Those runs are classified as
 `timeout` (`rundata.status_of()`), counted apart from the errors, and left

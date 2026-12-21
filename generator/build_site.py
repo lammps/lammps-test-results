@@ -700,8 +700,9 @@ def buildbot_card(days, live, today=None):
                           buildbotdata.percentile(one['queue_seconds'], 0.9) / 60),
              minutes_text(None if not week['queue_seconds'] else
                           buildbotdata.percentile(week['queue_seconds'], 0.9) / 60)),
-            ('GPU busy', 'share of the hours the GPU workers may build (07:00-21:00)'
-             ' that they did', busy_text(one, 'gpu'), busy_text(week, 'gpu')),
+            ('GPU busy', 'share of the hours the GPU workers of gpu (07:00-21:00),'
+             ' gpu2, a01, and a02 may build that they did', busy_text(one, 'gpu'),
+             busy_text(week, 'gpu')),
             ('CPU busy', 'share of the hours the CPU workers of compute, c01-c08, and'
              ' rstudio may build that they did', busy_text(one, 'cpu'), busy_text(week, 'cpu')),
         )

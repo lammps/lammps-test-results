@@ -197,12 +197,17 @@ def get(path):
     return json.loads(api(path))
 
 def pool_of(worker):
-    '''the pool of a worker for the busy hours: "gpu", "cpu", or "vm"'''
-    if worker.startswith('gpu-'):
+    '''the pool of a worker for the busy hours: "gpu" (the GPU machines gpu,
+       gpu2, a01, and a02), "cpu" (compute, c01-c08, and rstudio), "vm" (the
+       VMs on compute), or for a machine with builders of its own (amd, amd2,
+       amd3, pi1, pi2, web, the Macs) its name'''
+    if re.fullmatch(r'(gpu|gpu2|a\d\d)-\d+', worker):
         return 'gpu'
     if re.fullmatch(r'(rstudio|compute|c\d\d)-\d+', worker):
         return 'cpu'
-    return 'vm'
+    if worker.startswith('compute-'):
+        return 'vm'
+    return worker.rsplit('-', 1)[0]
 
 def window_hours(worker):
     return WINDOW_HOURS.get(worker, WINDOW_HOURS.get(worker.rsplit('-', 1)[0], 24))

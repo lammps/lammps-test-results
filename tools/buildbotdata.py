@@ -35,8 +35,11 @@ all finished, which have no time from merge to results.
 "branch" builds are those of develop and maintenance, forced builds, and
 rebuilds; "failed" counts those that failed or broke (pull request builds
 fail by design whenever the pull request does, so they are counted apart).
-The pools are "gpu" (the GPU machine, its build window only), "cpu" (compute,
-c01-c08, and rstudio within its window), and "vm" (the VMs on compute).
+The pools are "gpu" (the GPU machines: gpu within its build window, gpu2,
+a01, and a02), "cpu" (compute, c01-c08, and rstudio within its window), "vm"
+(the VMs on compute), and for each machine with builders of its own (amd,
+amd2, amd3, pi1, pi2, web, macmini, macpro) its name.  The days archived up
+to December 2026 count gpu2, a01, a02, and those machines as "vm".
 
 The live state at the time of the update - builders, workers, and the
 hardware the monitor page publishes - is data/external/buildbot.json:
