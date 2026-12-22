@@ -525,13 +525,9 @@ def overdue_mark(state, suite):
 CI_REPO = 'lammps/lammps'
 CI_BRANCH = 'develop'
 CI_BADGES_GITHUB = (
-    ('Linux FFTW3 MPI', 'unittest-fftw.yaml'),
-    ('KOKKOS OpenMP', 'kokkos-regression.yaml'),
-    ('No VLA', 'check-vla.yml'),
     ('Style check', 'style-check.yml'),
     ('GNU make', 'check-gnu-make.yml'),
     ('CodeQL', 'codeql-analysis.yml'),
-    ('LAMMPS-GUI flatpak', 'lammps-gui-flatpak.yml'),
 )
 
 # live Worker status badges from the buildbot CI at Temple
