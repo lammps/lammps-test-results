@@ -68,12 +68,11 @@ WEEK = 7
 # builder -> configuration of the unit-tests suite.  the first ones continue
 # the configurations that came from GitHub Actions until November 2026
 # (linux-arm64: December 2026), under the same names, so that their history
-# goes on (tools/ingest_actions.py takes them from there no more); the others
-# are covered by no other source.  the builders that another source covers
-# more broadly are left out: those of the GPU machine (its nightly runs, six
-# builds), kokkos-openmp-* (the OpenCL builds of the GPU machine), intel-mkl
-# (the oneAPI run of rstudio, with Intel MPI), macos-x86_64 (the macOS 12 VM
-# with OpenMP of the coverage machine)
+# goes on (tools/ingest_actions.py takes them from there no more); intel-mkl
+# and macos-x86_64 continue those of the nightly runs of two test machines
+# (until December 2026), and the builders with NVIDIA GPUs and with
+# KOKKOS/OpenMP replace the six nightly builds of the GPU machine, under names
+# of their own, since those tested the GPU package and KOKKOS in one build
 UNITTEST_BUILDERS = {
     'kokkos-serial-double': 'kokkos-serial-double',
     'kokkos-serial-mixed': 'kokkos-serial-mixed',
@@ -90,6 +89,19 @@ UNITTEST_BUILDERS = {
     'cpp23-clang': 'linux-x86_64-cpp23-clang',
     'macos26-x86_64': 'macos26-x86_64',
     'freebsd-x86_64': 'freebsd-x86_64',
+    'macos-x86_64': 'macos-x86_64',
+    'intel-mkl': 'linux-x86_64-oneapi',
+    'gpu-cuda-double': 'gpu-cuda-double',
+    'gpu-cuda-mixed': 'gpu-cuda-mixed',
+    'gpu-cuda-single': 'gpu-cuda-single',
+    'gpu-opencl-double': 'gpu-opencl-double',
+    'gpu-opencl-mixed': 'gpu-opencl-mixed',
+    'kokkos-cuda-double': 'kokkos-cuda-double',
+    'kokkos-cuda-mixed': 'kokkos-cuda-mixed',
+    'kokkos-cuda-single': 'kokkos-cuda-single',
+    'kokkos-openmp-double': 'kokkos-openmp-double',
+    'kokkos-openmp-mixed': 'kokkos-openmp-mixed',
+    'kokkos-openmp-single': 'kokkos-openmp-single',
 }
 # everything taken from builds of develop: builder -> (step, suite, title of
 # the run).  the step keeps the JUnit file as its log "junit"

@@ -25,7 +25,9 @@ there is nothing to archive.  The run directory is named as the ones of the
 workflow runs (tools/ingest_actions.py), from the time the build started and
 the commit it built; the run links to the build page and records the log it
 came from as its source_url.  Ingestion is keyed on the run directory, so this
-script can run as often as necessary.
+script can run as often as necessary.  Where a builder continues the runs of
+another source, builds from before the last of those are left out, so that the
+runs of the two do not mix.
 
 The API serves a log with three lines in front of it (builder, build number,
 worker), which are dropped up to the XML declaration.
@@ -65,6 +67,7 @@ from zoneinfo import ZoneInfo
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import buildbotdata
 import junit_to_json
+import rundata
 
 BUILDBOT = 'https://ci.lammps.org'
 API = BUILDBOT + '/api/v2'
@@ -127,12 +130,18 @@ def candidate_builds(builderid, days):
             builds.append(build)
     return builds
 
+def start_time(build):
+    return datetime.datetime.fromtimestamp(build['started_at'], datetime.timezone.utc)
+
+def run_id(build):
+    return f"{start_time(build).strftime('%Y-%m-%dT%H-%M-%SZ')}_{build['sha'][:10]}"
+
 def ingest(builder, builderid, build, datadir, dry_run=False):
     '''archive the JUnit log of one build of a builder of buildbotdata.RESULTS;
        returns 1 if it was new'''
     step, suite, title = buildbotdata.RESULTS[builder]
-    started = datetime.datetime.fromtimestamp(build['started_at'], datetime.timezone.utc)
-    runid = f"{started.strftime('%Y-%m-%dT%H-%M-%SZ')}_{build['sha'][:10]}"
+    started = start_time(build)
+    runid = run_id(build)
     rundir = os.path.join(datadir, suite, runid)
     if os.path.isdir(rundir):
         return 0
@@ -177,6 +186,15 @@ def ingest(builder, builderid, build, datadir, dry_run=False):
     print(f"ingested {suite}/{runid} from {what}")
     return 1
 
+def last_of_other_source(datadir, suite):
+    '''the newest archived run of a suite that is not from the buildbot, or an
+       empty string, which sorts before every run'''
+    for runid in reversed(rundata.list_runs(datadir, suite)):
+        meta = rundata.load_run(datadir, suite, runid)['metadata']
+        if not meta.get('source_url', '').startswith(BUILDBOT):
+            return runid
+    return ''
+
 def ingest_results(datadir, days, dry_run=False):
     '''archive the new results of all builders of buildbotdata.RESULTS'''
     ids = builder_ids()
@@ -190,7 +208,9 @@ def ingest_results(datadir, days, dry_run=False):
         except Exception as err:
             print(f"WARNING: skipping {builder}: {API}: {err}", file=sys.stderr)
             continue
-        created += sum(ingest(builder, ids[builder], build, datadir, dry_run) for build in builds)
+        last = last_of_other_source(datadir, buildbotdata.RESULTS[builder][1])
+        created += sum(ingest(builder, ids[builder], build, datadir, dry_run)
+                       for build in builds if run_id(build) > last)
     return created
 
 def get(path):

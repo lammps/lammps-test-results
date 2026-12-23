@@ -93,21 +93,20 @@ CONFIG_DETAILS = {
     'parallel': '4 MPI tasks',
     'openmp': '2 MPI tasks with 2 OpenMP threads via the OPENMP package',
     'kokkos': '2 MPI tasks with 2 OpenMP threads via the KOKKOS package',
-    # the unit tests of the GPU builds, run on a machine with NVIDIA V100 GPUs
-    # (tools/fetch_unittest.py); the name gives the API and the precision only
-    'cuda-single': 'GPU package and KOKKOS via CUDA on NVIDIA V100, single precision',
-    'cuda-mixed': 'GPU package and KOKKOS via CUDA on NVIDIA V100, mixed precision',
-    'cuda-double': 'GPU package and KOKKOS via CUDA on NVIDIA V100, double precision',
-    'opencl-single': 'GPU package via OpenCL on NVIDIA V100 and KOKKOS via OpenMP,'
-                     ' single precision',
-    'opencl-mixed': 'GPU package via OpenCL on NVIDIA V100 and KOKKOS via OpenMP,'
-                    ' mixed precision',
-    'opencl-double': 'GPU package via OpenCL on NVIDIA V100 and KOKKOS via OpenMP,'
-                     ' double precision',
-    # the unit tests of the build with the Intel oneAPI compilers, run on a
-    # machine with Intel Xeon CPUs (tools/fetch_unittest.py)
-    'linux-x86_64-oneapi': 'Intel oneAPI compilers with Intel MPI and MKL, including'
-                           ' the INTEL package and KOKKOS via OpenMP',
+    # the unit tests with the GPU package and with KOKKOS on the buildbot
+    # (tools/fetch_buildbot.py): those with GPUs run only the tests of their
+    # package
+    'gpu-cuda-double': 'GPU package via CUDA, double precision',
+    'gpu-cuda-mixed': 'GPU package via CUDA, mixed precision',
+    'gpu-cuda-single': 'GPU package via CUDA, single precision',
+    'gpu-opencl-double': 'GPU package via OpenCL on NVIDIA GPUs, double precision',
+    'gpu-opencl-mixed': 'GPU package via OpenCL on NVIDIA GPUs, mixed precision',
+    'kokkos-cuda-double': 'KOKKOS via CUDA on NVIDIA A100, double precision',
+    'kokkos-cuda-mixed': 'KOKKOS via CUDA on NVIDIA A100, mixed precision',
+    'kokkos-cuda-single': 'KOKKOS via CUDA on NVIDIA A100, single precision',
+    # the builder intel-mkl
+    'linux-x86_64-oneapi': 'Intel oneAPI compilers with MKL, including the INTEL'
+                           ' package and KOKKOS via OpenMP',
 }
 # the order the configurations are worth reading in: by how much they add to
 # the one before, which is not the alphabetical order

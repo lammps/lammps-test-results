@@ -411,10 +411,8 @@ def stale_chain_parts(summary):
 # so the age of a result says nothing by itself.  a result is overdue when
 # that branch moved on from the commit it tested and nothing newer has come
 # in for OVERDUE_HOURS - counted from the end of the run, where the branch
-# moved while it ran: one instance runs at a time, and a run of the GPU
-# machine takes over six hours (its CPUs are slow, and the KOKKOS builds
-# compile through nvcc), so a push made meanwhile has to wait for the next
-# one.  that is what the day of grace is for: the next run and the time it
+# moved while it ran: one instance runs at a time, so a push made meanwhile
+# has to wait for the next one.  that is what the day of grace is for: the next run and the time it
 # takes to be launched.  the day between two polls of this site does not
 # add to it, since the results are fetched right before the site is built.
 # when the branch moved is taken from the pushes GitHub records for it

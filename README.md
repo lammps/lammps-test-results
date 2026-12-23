@@ -26,15 +26,6 @@ website and a rolling GitHub status issue.
   package selection than the GitHub Actions runners compile, so it covers
   several hundred tests more than any of the configurations ingested from
   there.
-- A second dedicated machine with NVIDIA V100 GPUs runs the unit tests of
-  the GPU builds - the GPU and KOKKOS packages through CUDA, and the GPU
-  package through OpenCL with KOKKOS/OpenMP, each in single, mixed, and
-  double precision - and publishes one JUnit XML file and one JSON summary
-  per build (`tools/fetch_unittest.py` as well, see below).
-- A third dedicated machine with Intel Xeon CPUs runs the unit tests of a
-  build with the Intel oneAPI compilers, Intel MPI, and MKL, including the
-  INTEL package and KOKKOS/OpenMP, and publishes them the same way
-  (`tools/fetch_unittest.py`, see below).
 - The [update workflow](.github/workflows/update.yml) in this repository
   ingests new artifacts (`tools/ingest_actions.py`), the example input checks,
   unit tests, and regression tests of the buildbot (`tools/fetch_buildbot.py`,
@@ -339,7 +330,7 @@ is out of date in a way that needs somebody's attention: a test machine that
 has stopped publishing, and a collection that has stopped altogether.
 
 The test machines (the full regression runs, the `linux-x86_64-gcc` unit
-test run, the GPU builds, and the Intel oneAPI build: the runs that record
+test run, and the builders of the buildbot: the runs that record
 the `source_url` they were fetched from) run only when the branch they test
 has changed. The age
 of their newest result says nothing by itself: develop sat still from
@@ -348,8 +339,7 @@ they could be all week. A result is therefore judged against the branch it
 tested: it is overdue when that branch moved on from the commit it tested
 and nothing newer has come in for `OVERDUE_HOURS` (24). Where the branch
 moved while the run was going, that day is counted from the end of the run:
-only one instance runs at a time, and a run of the GPU machine takes over six
-hours (its CPUs are slow, and the KOKKOS builds compile through nvcc), so a
+only one instance runs at a time, so a
 push made meanwhile has to wait for the next run. The day covers that run
 and the time it takes to be launched. The time between two polls of this
 site does not add to it, since the results are fetched right before the site
@@ -481,58 +471,6 @@ The name of the `ctest` suite (e.g. `Linux-g++-15`) is kept as a property
 beside them: it names the compiler in short, and it is the only such record
 for a run archived before the summary reported one.
 
-### GPU unit test runs
-
-The same script archives the unit test runs of the GPU machine, one per
-build, from
-<https://download.lammps.org/gpu-results/cuda-single-junit.xml> and the
-corresponding `cuda-mixed`, `cuda-double`, `opencl-single`, `opencl-mixed`,
-and `opencl-double` files, under `unit-tests/<build>` with the name of the
-file as the name of the configuration (`fetch_unittest.SOURCES`). The `cuda`
-builds run the GPU and KOKKOS packages through CUDA, the `opencl` builds the
-GPU package through OpenCL and KOKKOS on its OpenMP backend; the precision is
-that of the GPU package (and of KOKKOS, for CUDA). The dashboard spells that
-out for each of them (`rundata.CONFIG_DETAILS`).
-
-Next to each JUnit file that machine publishes a summary of the build with
-the same fields as the summary of the coverage report
-(<https://download.lammps.org/gpu-results/cuda-single-summary.json> and so
-on), so these runs are archived just like the `linux-x86_64-gcc` run: the
-commit in full, the branch, the version, and the UTC date from the summary,
-the compiler and operating system as properties of the run, and the same
-check of the summary against the `Git info` banner of the test output, with
-the same fallback to that banner where a summary cannot be fetched. They are
-run when `develop` has changed, like the `linux-x86_64-gcc` run, and
-deduplicated by the same rules. All six builds are uploaded together once the
-last one is tested, but each summary is dated when the tests of its own build
-finished, so the six runs of one commit carry somewhat different stamps.
-
-Since the `opencl` builds test KOKKOS on its OpenMP backend, the
-`kokkos-openmp-<precision>` configurations of `unittest-kokkos.yml` in GitHub
-Actions were retired
-([lammps/lammps#5202](https://github.com/lammps/lammps/pull/5202)) and their
-archived runs removed; only the `kokkos-serial-<precision>` ones are still run
-there. The workflow runs from before that change stay in the listing window
-for days, so `ingest_actions.RETIRED_CONFIGS` names the configurations that
-are no longer taken in - without it, the next pass would bring them back.
-
-### Intel oneAPI unit test run
-
-A third machine, with Intel Xeon CPUs, compiles LAMMPS with the Intel oneAPI
-compilers (`icx`, `icpx`, and `ifx`), Intel MPI, and MKL, with the package
-selection of the coverage build plus the INTEL package and KOKKOS on its
-OpenMP backend, and runs the unit tests with it. The same script archives that
-run from <https://download.lammps.org/intel-results/intel-junit.xml> and the
-summary next to it
-(<https://download.lammps.org/intel-results/intel-summary.json>), which has the
-same fields as the other summaries, under `unit-tests/linux-x86_64-oneapi`:
-named like `linux-x86_64-gcc` by its platform and compiler, since "intel"
-alone would read as the INTEL package. It is checked, deduplicated, and
-archived by the same rules as the GPU builds.
-
-Like the other test machines, it tests `develop`, so its results are judged
-as overdue by the same rule (see above).
-
 ### Unit tests of the buildbot
 
 The builders of the [LAMMPS buildbot](https://ci.lammps.org) run the unit tests
@@ -557,12 +495,20 @@ above), for the builders in `buildbotdata.UNITTEST_BUILDERS`:
   packages of the basic preset only), `linux-x86_64-alma9` (`gcc11-alma9`,
   AlmaLinux 9 with GCC 11 and the oldest CMake LAMMPS accepts),
   `linux-x86_64-clang` (`clang-cxx17`), `linux-x86_64-cpp23-gcc` and
-  `linux-x86_64-cpp23-clang` (C++23), `macos26-x86_64`, and `freebsd-x86_64`.
+  `linux-x86_64-cpp23-clang` (C++23), `macos26-x86_64`, and `freebsd-x86_64`;
+- `linux-x86_64-oneapi` (`intel-mkl`, the Intel oneAPI compilers with MKL),
+  `macos-x86_64`, and `gpu-cuda-<precision>`, `gpu-opencl-<precision>`,
+  `kokkos-cuda-<precision>` and `kokkos-openmp-<precision>` (builders of the
+  same names; OpenCL without single precision).
 
-The builders that another source covers more broadly are left out: those of
-the GPU machine (its nightly runs above), the KOKKOS/OpenMP ones (the OpenCL
-builds of the GPU machine), `intel-mkl` (the oneAPI run above), and
-`macos-x86_64` (the macOS 12 VM of the coverage machine, which has OpenMP).
+The builders with GPUs run only the tests of their package. Until December 2026
+the GPU package and KOKKOS were tested together in nightly builds of the GPU
+machine, whose runs (`cuda-<precision>`, `opencl-<precision>`) have been
+removed. `intel-mkl` and `macos-x86_64` continue the archived runs of nightly
+tests on two other machines, which had Intel MPI and more packages: the first
+run of the buildbot in each of them lists the tests that went. Where a builder
+continues another source, `fetch_buildbot.py` takes only builds that started
+after the last run of that source.
 
 ## Performance benchmarks
 
