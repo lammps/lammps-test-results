@@ -11,7 +11,7 @@ The layout is:
     data/performance/references.json
 
 <machine> is the prefix the benchmark machine publishes its files under on
-download.lammps.org/performance/ ("gpu", "cpu", "intel"; MACHINES), and
+download.lammps.org/performance/ ("gpu", "cpu", "intel", "cluster"; MACHINES), and
 <runid> is "<ISO timestamp>_<short sha>" as for the test runs, so that it
 sorts chronologically.  A run.json holds a "metadata" object (title,
 generated, branch, version, sha, source_url, and the description of the
@@ -25,7 +25,10 @@ name of the benchmark:
      "status": "ok" | "failed", "other_cpu": <cores used by other processes>}
 
 The GPU machine runs every benchmark once per GPU at the same time, so its
-entries carry several samples; the CPU machines run each once.
+entries carry several samples; the CPU machines run each once.  The entries of
+the cluster machine also have "nodes", the nodes of the run, and those on two
+nodes "pair", the name of the run on one node they are compared with
+(efficiency()).
 
 references.json records, per machine and benchmark, what a result is
 measured against, as a list of the references it had over time:
@@ -57,23 +60,29 @@ REFERENCES = 'references.json'
 # the machines, by the prefix of the files they publish, in the order the
 # website lists them.  the prefixes are names of roles rather than of hosts:
 # the machine behind one can change
-MACHINES = ('gpu', 'cpu', 'intel')
+MACHINES = ('gpu', 'cpu', 'intel', 'cluster')
 MACHINE_DETAILS = {
     'gpu': 'the machine with NVIDIA V100 GPUs: the GPU and KOKKOS packages'
            ' through CUDA, and the GPU package through OpenCL',
-    'cpu': 'the machine that runs the full regression tests: benchmarks of'
-           ' the CPU styles, with GCC and MPICH',
+    'cpu': 'one AMD EPYC 9474F: benchmarks of the plain, OPENMP, OPT, and'
+           ' KOKKOS/OpenMP styles, eight at a time on six cores each, with GCC'
+           ' and MPICH',
     'intel': 'the machine with Intel Xeon CPUs: the INTEL package with the'
              ' Intel oneAPI compilers, and GCC builds of the plain, OPENMP, and'
              ' KOKKOS/OpenMP styles from one core to both sockets, also with'
              ' two threads per core',
+    'cluster': 'two machines with two AMD EPYC 7543 each, connected by'
+               ' InfiniBand: the plain, OPENMP, and KOKKOS/OpenMP styles on'
+               ' every core of one node and of both, with GCC and Open MPI',
 }
 
 # the categories a benchmark is reported in, as (key, short label, title,
 # description), in the order the website stacks and lists them.  the key is
 # the "category" field of the published results.  a category is measured on
 # whichever machines run benchmarks of it, so the CPU/MPI and KOKKOS/OpenMP
-# numbers merge the CPU machine and the GCC builds of the Intel machine
+# numbers merge the CPU machine, the GCC builds of the Intel machine and the
+# runs of the cluster machine on one node; its runs on two nodes are a
+# category of their own
 CATEGORIES = (
     ('gpu', 'GPU', 'GPU package',
      'GPU package through CUDA and OpenCL, in all precisions'),
@@ -88,6 +97,9 @@ CATEGORIES = (
      'the benchmark decks of styles only the CPU machines run, any package'),
     ('intel', 'INTEL', 'INTEL package',
      'INTEL package with the Intel oneAPI compilers, mixed and double precision'),
+    ('two-node', '2 nodes', 'Two nodes',
+     'plain, OPENMP, and KOKKOS/OpenMP styles on every core of two nodes, over'
+     ' InfiniBand'),
 )
 CATEGORY_KEYS = tuple(key for key, _, _, _ in CATEGORIES)
 
@@ -149,6 +161,19 @@ def entry_value(entry):
         return None
     samples = [value for value in entry.get('samples', []) if value]
     return max(samples) if samples else None
+
+def efficiency(entries, name):
+    '''the parallel efficiency of a benchmark on several nodes: its
+       atom-steps/s per node over those of its "pair" in the same run, the
+       benchmark on one node with the same system (strong scaling) or the
+       same atoms per core (weak scaling).  None without a pair, or when one
+       of the two failed'''
+    entry = entries[name]
+    pair = entries.get(entry.get('pair') or '', {})
+    value, single = entry_value(entry), entry_value(pair)
+    if not value or not single or not entry.get('nodes') or not pair.get('nodes'):
+        return None
+    return (value / entry['nodes']) / (single / pair['nodes'])
 
 def reference(refs, machine, name, runid):
     '''the reference value a benchmark of this run is measured against: the

@@ -2042,7 +2042,7 @@ def performance_card(history, machines):
             f'{" " + releases if releases else ""};<br>last {len(history)} nights with'
             f' new runs; strips &plusmn;{PERF_SCALE}%</div>')
     out += perf_failures(history[-1][2])
-    # one line for the three machines: which commit each last ran, with
+    # one line for the machines: which commit each last ran, with
     # the branch and the day as the tooltip
     parts = []
     for machine, meta in machines.items():
@@ -2055,8 +2055,12 @@ def performance_card(history, machines):
     return out + '</div></div></div>'
 
 def perf_layout(entry):
-    '''how a benchmark was run, e.g. "4x2" or "1x8, 1 GPU"'''
+    '''how a benchmark was run, e.g. "4x2", "1x8, 1 GPU", or with the nodes
+       of the cluster machine, "2x64x1" (ranks per node)'''
     text = f'{entry.get("ranks", "?")}x{entry.get("threads", "?")}'
+    nodes = entry.get('nodes')
+    if nodes and isinstance(entry.get('ranks'), int):
+        text = f'{nodes}x{entry["ranks"] // nodes}x{entry.get("threads", "?")}'
     gpus = entry.get('gpus') or 0
     if gpus:
         text += f', {gpus} GPU' + ('s' if gpus > 1 else '')
@@ -2065,6 +2069,18 @@ def perf_layout(entry):
 def perf_rate(value):
     '''atom-steps per second, as millions'''
     return '&mdash;' if not value else f'{value / 1e6:.4g}'
+
+def perf_efficiency(entries, name):
+    '''table cell with the parallel efficiency of a benchmark on two nodes,
+       with the run on one node it is measured against as the tooltip'''
+    value = perfdata.efficiency(entries, name)
+    if value is None:
+        return '<td class="n">&mdash;</td>'
+    entry = entries[name]
+    kind = ('same system' if entry.get('natoms') == entries[entry['pair']].get('natoms')
+            else 'same atoms per core')
+    return (f'<td class="n" title="{kind} as {esc(entry["pair"])}">'
+            f'{100 * value:.1f}%</td>')
 
 def perf_entry_strip(values, width=125, height=16):
     '''the history of one benchmark, as a strip of the card: one bar per
@@ -2101,8 +2117,8 @@ def build_performance_page(datadir, outdir, history, refs):
        benchmark of every category with its latest result, its reference, and
        its own history'''
     newest = history[-1][1]
-    body = ('<p>Performance benchmarks run nightly on three machines, after their'
-            ' tests, whenever the branch they test has changed. Every benchmark is'
+    body = ('<p>Performance benchmarks run nightly on four machines,'
+            ' whenever the branch they test has changed. Every benchmark is'
             ' measured in atom-steps per second and compared with a reference: the'
             ' result of its first run, taken anew from the first run of every'
             ' feature release of LAMMPS, and in between whenever a lasting change'
@@ -2139,7 +2155,7 @@ def build_performance_page(datadir, outdir, history, refs):
         failed = sum(1 for entry in entries.values() if entry.get('status') != 'ok')
         when, _ = runid_parts(runid)
         build = [props.get(key, '') for key in ('compiler', 'mpi', 'cpu_compiler', 'cpu_mpi')]
-        hardware = [props.get(key, '') for key in ('cpu', 'gpus')]
+        hardware = [props.get(key, '') for key in ('cpu', 'gpus', 'network')]
         body += (f'<tr><td title="{esc(perfdata.MACHINE_DETAILS.get(machine, ""))}">'
                  f'{esc(machine)}</td><td>{esc(when)}</td>'
                  f'<td>{esc(meta.get("branch", ""))} @ <code>{esc(meta.get("sha", "")[:10])}'
@@ -2185,11 +2201,19 @@ def build_performance_page(datadir, outdir, history, refs):
         score = history[-1][2].get(key, {})
         body += (f'<h2 class="h5 mt-4" id="{esc(key)}"><span class="sw cat-{key}"></span>'
                  f'{esc(title)} &middot; {perf_percent(score.get("percent"))}</h2>')
-        body += f'<p class="text-body-secondary small">{esc(detail)}.</p>'
+        # only the runs on two nodes have one on one node to compare with
+        paired = any(row[2].get('pair') for row in rows[key])
+        body += f'<p class="text-body-secondary small">{esc(detail)}.'
+        if paired:
+            body += (' The efficiency is the rate per node relative to that of the run'
+                     ' on one node of the same night, with the same system or the same'
+                     ' atoms per core: hover it for which.')
+        body += '</p>'
         body += ('<div class="table-responsive"><table class="table table-sm '
                  'table-striped table-hover align-middle perf-table"><thead><tr>'
                  '<th>Benchmark</th><th>Machine</th><th>Layout</th>'
                  '<th class="n">Atoms</th><th class="n">Matom-step/s</th>'
+                 + ('<th class="n">Efficiency</th>' if paired else '') +
                  '<th class="n">Reference</th><th class="n">% of ref.</th>'
                  '<th class="n">vs. previous</th><th>Last nights</th>'
                  '</tr></thead><tbody>')
@@ -2201,10 +2225,14 @@ def build_performance_page(datadir, outdir, history, refs):
             percent = (f'{100 * ratio:.1f}%' if ratio
                        else status_chip('failed') if value is None else '&mdash;')
             moved = f'{100 * (change - 1):+.1f}%' if change else '&mdash;'
+            scaling = ''
+            if paired:
+                run = perfdata.load_run(datadir, machine, newest[machine][0])
+                scaling = perf_efficiency(run['entries'], name)
             body += (f'<tr><td><code>{esc(name)}</code></td><td>{esc(machine)}</td>'
                      f'<td>{esc(perf_layout(entry))}</td>'
                      f'<td class="n">{entry.get("natoms", "&mdash;")}</td>'
-                     f'<td class="n">{perf_rate(value)}</td>'
+                     f'<td class="n">{perf_rate(value)}</td>{scaling}'
                      f'<td class="n">{perf_rate(ref)}</td>'
                      f'<td class="n">{percent}</td><td class="n">{moved}</td>'
                      f'<td>{perf_entry_strip(series)}</td></tr>')

@@ -48,7 +48,7 @@ website and a rolling GitHub status issue.
   in the US get to work. Only the latest result of those machines is
   published, so one that is replaced before the next poll is not archived;
   that is intended, since test failures are fixed on the latest state.
-- The three test machines also run performance benchmarks after their tests
+- Four test machines also run performance benchmarks every night
   and publish them on download.lammps.org (`tools/fetch_performance.py`, see
   below); the dashboard shows how they compare with a reference per
   benchmark, by category.
@@ -566,16 +566,20 @@ builds of the GPU machine), `intel-mkl` (the oneAPI run above), and
 
 ## Performance benchmarks
 
-After their tests, the three test machines run performance benchmarks with
-the binaries they have just built, whenever the branch they test has changed,
+Four test machines run performance benchmarks every night with
+binaries they have just built, whenever the branch they test has changed,
 and publish them under <https://download.lammps.org/performance/>, each under
 a prefix of its own: `gpu` (the machine with the V100 GPUs: the GPU package
-through CUDA and OpenCL, KOKKOS through CUDA), `cpu` (the machine of the full
-regression tests: the CPU styles, built with GCC and MPICH), and `intel` (the
+through CUDA and OpenCL, KOKKOS through CUDA), `cpu` (one AMD EPYC 9474F: the
+CPU styles, built with GCC and MPICH, on six cores per run), `intel` (the
 machine with the Intel Xeon CPUs: the INTEL package with the oneAPI
 compilers, and GCC builds of the plain, OPENMP, and KOKKOS/OpenMP styles on
 one core, on both sockets with MPI, with MPI and OpenMP threads, and with two
-threads per core). The prefixes
+threads per core), and `cluster` (two machines with two AMD EPYC 7543 each,
+connected by InfiniBand: the plain, OPENMP, and KOKKOS/OpenMP styles with GCC
+and Open MPI on every core of one node and of both; its results also give
+the nodes of each run, and the layout reads nodes x ranks per node x
+threads). The prefixes
 name a role rather than a host, since the machine behind one can change.
 `tools/fetch_performance.py` reads the `<prefix>-summary.json` of each and
 archives it as `data/performance/<machine>/<runid>/run.json`; the table of
@@ -610,14 +614,17 @@ from the run it was taken from on, so the runs before it are still measured
 against the one they had, and the step where the change came in stays in the
 history.
 
-The benchmarks are reported in six categories, which the summaries name per
+The benchmarks are reported in seven categories, which the summaries name per
 benchmark: the GPU package, KOKKOS/CUDA, KOKKOS/OpenMP, CPU/MPI (the plain,
 OPENMP, and OPT styles, from one core to a full node), CPU only (decks of
-styles only the CPU machines run, of any package), and the INTEL package. A
+styles only the CPU machines run, of any package), the INTEL package, and two
+nodes (the runs of the `cluster` machine on both nodes, so that a problem of
+the network between them shows on its own). A
 category is the geometric mean of the ratios of its benchmarks to their
 references - the mean of ratios, so that twice as fast and half as fast
 cancel out - over whichever machines run benchmarks of it: CPU/MPI and
-KOKKOS/OpenMP merge the `cpu` machine with the GCC builds of the `intel` one.
+KOKKOS/OpenMP merge the `cpu` machine with the GCC builds of the `intel` one
+and the runs of the `cluster` machine on one node.
 A benchmark that failed is left out of the mean and counted apart.
 
 The dashboard card shows the last `TREND_RUNS` (25) nights in which any
@@ -636,7 +643,7 @@ overall trend. A bar standing on zero cannot show a change of a few percent
 in one category, though; that is what the strips below it are for, one per
 category, with a bar up from the line of its references for a night it ran
 faster and down for a night it ran slower, 1.0% to the edge (`PERF_SCALE`):
-a category is the mean of about 20 to 70 benchmarks, which moves by
+a category is the mean of about 15 to 140 benchmarks, which moves by
 0.05-0.2% from one night to the next, and by only about 0.3% when one
 benchmark in 30 changes by 10%. The strips carry the colors and names of the
 segments, and are the legend of the bars above them. The night in which the
@@ -649,7 +656,9 @@ draws the same charts at a readable size, lists the latest run of each
 machine with its build and hardware, and every benchmark with its latest
 result, its reference, the change since the run before, and its own history,
 in a strip that goes to 10% (`PERF_ENTRY_SCALE`), the failures and the slowest
-first.
+first. The table of the runs on two nodes also has their parallel efficiency:
+the rate per node relative to that of the run on one node in the same results,
+either of the same system or with the same atoms per core.
 `api/summary.json` carries the newest night under `performance`.
 
 No threshold is applied yet, and nothing is reported in the status issue:

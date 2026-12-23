@@ -3,15 +3,17 @@
 Fetch the performance benchmark results published on download.lammps.org and
 archive them under data/performance/<machine>/<runid>/run.json.
 
-Three machines run benchmarks after their nightly tests and publish them under
+Four machines run benchmarks every night and publish them under
 https://download.lammps.org/performance/, each under a prefix of its own
 (perfdata.MACHINES): "gpu" (the machine with the V100 GPUs, after the unit
-tests of the GPU builds), "cpu" (the machine of the full regression tests),
-and "intel" (the machine with the Intel Xeon CPUs, after the unit tests of the
-oneAPI build).  Each publishes <prefix>-summary.json, which this script reads,
-next to a table of every sample (<prefix>-results.tsv) and the logs of the
-runs (<prefix>-logs.tar.gz), which it does not: the summary carries every
-sample as well.  The summary records the commit in full, the branch, the git
+tests of the GPU builds), "cpu" (one AMD EPYC 9474F, for the CPU styles),
+"intel" (the machine with the Intel Xeon CPUs, after the unit tests of the
+oneAPI build), and "cluster" (two machines connected by InfiniBand, on one
+node and on both; its results also give the nodes of a run).  Each publishes
+<prefix>-summary.json, which this script reads, next to a table of every
+sample (<prefix>-results.tsv) and the logs of the runs
+(<prefix>-logs.tar.gz), which it does not: the summary carries every sample as
+well.  The summary records the commit in full, the branch, the git
 describe string, the UTC date of the run, the machine and the build, and per
 benchmark its category on the dashboard, the deck and the layout of the run,
 the atom-steps per second of every sample, and whether it ran at all.
@@ -58,12 +60,14 @@ URL = 'https://download.lammps.org/performance/{}-summary.json'
 # than the run, kept as properties of it.  the "cpu_" ones are those of the
 # GCC builds the Intel machine runs beside its oneAPI build
 SUMMARY_PROPERTIES = ('compiler', 'operating_system', 'mpi', 'cpu', 'gpus',
-                      'gpu_driver', 'cpu_compiler', 'cpu_mpi')
+                      'gpu_driver', 'cpu_compiler', 'cpu_mpi', 'network')
 # what is kept of a benchmark: the time of each loop is left out, the
-# samples are the same number per atom and step
+# samples are the same number per atom and step.  "nodes" and "pair" come
+# from the cluster machine only: the nodes of a run, and for a run on two
+# nodes the run on one node it is compared with
 ENTRY_FIELDS = ('category', 'input', 'size', 'precision', 'package', 'api',
-                'flags', 'ranks', 'threads', 'gpus', 'natoms', 'steps',
-                'samples', 'status', 'other_cpu')
+                'flags', 'nodes', 'ranks', 'threads', 'gpus', 'natoms', 'steps',
+                'samples', 'status', 'other_cpu', 'pair')
 
 def ingest(url, datadir, machine, dry_run=False):
     '''archive the published results of one machine; returns 1 if they were new'''
