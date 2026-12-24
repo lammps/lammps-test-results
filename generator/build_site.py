@@ -559,7 +559,7 @@ CI_BADGES_BUILDBOT = (
     (22, 'FreeBSD 15, Clang 19 ', 'freebsd-x86_64'),
     (51, 'Check examples with -skiprun', 'check-examples'),
     (56, 'Build and load plugins', 'plugins'),
-    (57, 'Build Windows installers', 'windows-installer'),
+    (96, 'Build Windows installers', 'package-windows'),
 )
 
 def ci_badges_github_html():
@@ -1007,19 +1007,15 @@ def nightly_card(builds, overdue):
                 f'<div class="lbl">{label}</div></div>')
     out += '</div><div class="perf">'
     labels = {key: (label, detail) for key, label, detail in nightlydata.TASKS}
-    for task in nightlydata.task_order(builds):
+    for task in nightlydata.task_order([latest]):
         label, detail = labels.get(task, (task, ''))
         out += f'<div class="lbl" title="{esc(detail)}">{esc(label)}</div>'
         out += nightly_strip(builds, task, label)
-        # a task of an earlier build that the newest one no longer has
-        if task in tasks:
-            seconds = nightlydata.seconds(latest, task)
-            status = 'passed' if nightlydata.passed(latest, task) else 'failed'
-            out += (f'<div class="lbl n" title="{esc(LABELS[status])}, {seconds} s">'
-                    f'{duration_text(seconds)} <span class="status st-{status}">'
-                    f'<span class="ico">{ICONS[status]}</span></span></div>')
-        else:
-            out += '<div class="lbl n">&mdash;</div>'
+        seconds = nightlydata.seconds(latest, task)
+        status = 'passed' if nightlydata.passed(latest, task) else 'failed'
+        out += (f'<div class="lbl n" title="{esc(LABELS[status])}, {seconds} s">'
+                f'{duration_text(seconds)} <span class="status st-{status}">'
+                f'<span class="ico">{ICONS[status]}</span></span></div>')
     out += '</div>'
     out += (f'<div class="text-body-secondary small mt-1">time per task, each to its'
             f' longest, last {len(builds)} build(s)</div>')

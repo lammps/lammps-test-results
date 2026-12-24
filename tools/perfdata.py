@@ -67,10 +67,9 @@ MACHINE_DETAILS = {
     'cpu': 'one AMD EPYC 9474F: benchmarks of the plain, OPENMP, OPT, and'
            ' KOKKOS/OpenMP styles, eight at a time on six cores each, with GCC'
            ' and MPICH',
-    'intel': 'the machine with Intel Xeon CPUs: the INTEL package with the'
-             ' Intel oneAPI compilers, and GCC builds of the plain, OPENMP, and'
-             ' KOKKOS/OpenMP styles from one core to both sockets, also with'
-             ' two threads per core',
+    'intel': 'two Intel Xeon Silver 4214: the INTEL package with the Intel oneAPI'
+             ' compilers, two benchmarks at a time on the twelve cores of one'
+             ' socket each',
     'cluster': 'two machines with two AMD EPYC 7543 each, connected by'
                ' InfiniBand: the plain, OPENMP, and KOKKOS/OpenMP styles on'
                ' every core of one node and of both, with GCC and Open MPI',
@@ -80,9 +79,8 @@ MACHINE_DETAILS = {
 # description), in the order the website stacks and lists them.  the key is
 # the "category" field of the published results.  a category is measured on
 # whichever machines run benchmarks of it, so the CPU/MPI and KOKKOS/OpenMP
-# numbers merge the CPU machine, the GCC builds of the Intel machine and the
-# runs of the cluster machine on one node; its runs on two nodes are a
-# category of their own
+# numbers merge the CPU machine and the runs of the cluster machine on one
+# node; its runs on two nodes are a category of their own
 CATEGORIES = (
     ('gpu', 'GPU', 'GPU package',
      'GPU package through CUDA and OpenCL, in all precisions'),

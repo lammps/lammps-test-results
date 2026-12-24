@@ -518,10 +518,8 @@ and publish them under <https://download.lammps.org/performance/>, each under
 a prefix of its own: `gpu` (the machine with the V100 GPUs: the GPU package
 through CUDA and OpenCL, KOKKOS through CUDA), `cpu` (one AMD EPYC 9474F: the
 CPU styles, built with GCC and MPICH, on six cores per run), `intel` (the
-machine with the Intel Xeon CPUs: the INTEL package with the oneAPI
-compilers, and GCC builds of the plain, OPENMP, and KOKKOS/OpenMP styles on
-one core, on both sockets with MPI, with MPI and OpenMP threads, and with two
-threads per core), and `cluster` (two machines with two AMD EPYC 7543 each,
+machine with two Intel Xeon Silver 4214: the INTEL package with the oneAPI
+compilers, on the 12 cores of one socket per run), and `cluster` (two machines with two AMD EPYC 7543 each,
 connected by InfiniBand: the plain, OPENMP, and KOKKOS/OpenMP styles with GCC
 and Open MPI on every core of one node and of both; its results also give
 the nodes of each run, and the layout reads nodes x ranks per node x
@@ -613,13 +611,13 @@ have run unchanged for a while.
 
 ## Nightly package builds
 
-The scripts of the lammps-release repository build the packages of LAMMPS and
-LAMMPS-GUI every night, whenever develop has changed since the last build, and
-upload them to a dated folder under <https://download.lammps.org/nightly/>.
-The build is made of tasks: `boot` and `shutdown` start and stop the containers
-and the virtual machine it runs in, and `macos`, `linux`, `static`, `flatpak`,
-and `windows` each build one kind of package. How long each took and whether it
-succeeded is published as <https://download.lammps.org/coverage/nightly.json>,
+The builders `package-macos`, `package-linux-gui`, `package-static`,
+`package-flatpak`, `package-windows`, and `package-source` of
+<https://ci.lammps.org> build the packages of LAMMPS and LAMMPS-GUI after each
+merge into develop. Every morning at 05:00 New York time `package-publish`
+uploads the newest commit for which all of them succeeded, if there is a new
+one, to a dated folder under <https://download.lammps.org/nightly/>. How long
+each took is published as <https://download.lammps.org/coverage/nightly.json>,
 together with the branch, commit, and version of LAMMPS that was built.
 
 Only the status of the newest build is published, so `tools/fetch_nightly.py`
@@ -634,16 +632,17 @@ over the last 25 builds: a bar as tall as the time the task took against the
 longest of them, since the tasks take anything from seconds to more than an
 hour. A task that failed usually stopped early, so its time says nothing and a
 short bar would hide the failure: its bar fills the strip, in red, with the time
-as its tooltip. A task added on the build machine shows up by itself, after the
-ones `tools/nightlydata.py` knows the order and the name of.
+as its tooltip. A new task shows up by itself, after the ones
+`tools/nightlydata.py` knows the order and the name of, and one that the newest
+build no longer has is not shown.
 
 The builds are judged for being overdue like the results of the test machines
 (see above), by the branch and commit in the status file. `api/summary.json`
 carries the newest build under `nightly`, and lists it as `nightly-builds` under
 `overdue`. The status issue shows the newest build, and a comment goes out when
 the tasks that failed change, when a build is overdue, and when the builds
-recover (see Notifications). Being overdue is also the only way a build that
-fails before it gets to publish its status can show up.
+recover (see Notifications). Only complete sets are published, so a package that
+does not build shows up here as an overdue build.
 
 ## Code size
 

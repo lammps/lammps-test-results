@@ -4,9 +4,10 @@ Fetch the status of the newest nightly package build from download.lammps.org
 and archive it as data/nightly/<folder>.json (see tools/nightlydata.py for the
 layout).  Only the Python standard library is required.
 
-The packages of LAMMPS and LAMMPS-GUI are built by create-nightly.sh in the
-lammps-release repository, and only when develop has changed since the last
-build, so the status file stays what it is on the other nights.  Only the
+The packages of LAMMPS and LAMMPS-GUI are built on https://ci.lammps.org after
+each merge into develop, and every morning the newest complete set is
+published, if there is a new one, so the status file stays what it is on the
+other days.  Only the
 status of the newest build is published, which is why it has to be archived
 here for the dashboard to have a history at all.  A folder is rewritten when
 a build is repeated on the same day, and so is its file here.

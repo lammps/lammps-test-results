@@ -11,7 +11,7 @@ The layout is one file per build:
 holds the packages of that build, "YYYY-MM-DD", so that the files sort
 chronologically.  A file is the status file of the build as it was published:
 
-    {"date": <when the build ended, ISO timestamp in UTC>,
+    {"date": <when the packages were published, ISO timestamp in UTC>,
      "branch": ..., "commit": ..., "version": <the git describe string>,
      "url": <the page listing the folders>, "folder": <folder>,
      "tasks": {<task>: {"seconds": <time spent on it>, "status": true | false}}}
@@ -31,15 +31,14 @@ NIGHTLYDIR = 'nightly'
 FOLDER = re.compile(r'\d{4}-\d{2}-\d{2}')
 
 # the tasks of a build, as (key, label, description), in the order they are
-# run (create-all-lammps.sh in the lammps-release repository)
+# shown: the builders package-<key> of https://ci.lammps.org, which run in parallel
 TASKS = (
-    ('boot', 'boot', 'start the containers and the macOS virtual machine'),
     ('macos', 'macOS', 'the macOS package with LAMMPS-GUI, for Intel and Apple CPUs'),
-    ('linux', 'Linux', 'the Linux package with LAMMPS-GUI'),
+    ('linux-gui', 'Linux', 'the Linux package with LAMMPS-GUI'),
     ('static', 'static', 'the statically linked Linux executables'),
-    ('flatpak', 'flatpak', 'the LAMMPS-GUI flatpak, the source archive, and the PDF manual'),
+    ('flatpak', 'flatpak', 'the LAMMPS-GUI flatpak'),
     ('windows', 'Windows', 'the Windows installers and plugins'),
-    ('shutdown', 'shutdown', 'stop the virtual machine and the containers'),
+    ('source', 'source', 'the source archive and the PDF manual'),
 )
 TASK_KEYS = tuple(key for key, _, _ in TASKS)
 TASK_LABELS = {key: label for key, label, _ in TASKS}
