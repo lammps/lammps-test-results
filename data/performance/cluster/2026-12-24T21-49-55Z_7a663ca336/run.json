@@ -1,0 +1,472 @@
+{
+  "metadata": {
+    "title": "Performance cluster",
+    "generated": "2026-12-24T21:49:55Z",
+    "properties": {
+      "compiler": "Compiler: GNU C++ 14.4.1 20260724 (Red Hat 14.4.1-5) with OpenMP 4.5",
+      "operating_system": "OS: Linux \"Rocky Linux 10.3 (Red Quartz)\" 6.12.0-264.29.1.el10_3.x86_64 x86_64",
+      "mpi": "MPI v3.1: Open MPI v5.0.9, package: Open MPI mockbuild@fd351990fdf44b9db56eaac30e1371bd Distribution, ident: 5.0.9, repo rev: v5.0.9, Oct 30, 2025",
+      "cpu": "2x AMD EPYC 7543 32-Core Processor per node",
+      "network": "InfiniBand HDR between the nodes: 0.95 us for 8 bytes (osu_latency), 24679.55 MB/s for 4 MiB (osu_bw)"
+    },
+    "branch": "develop",
+    "version": "patch_13Nov2026-443-g7a663ca336",
+    "sha": "7a663ca336a61d95c92b33967c5218cce73af2ff",
+    "source_url": "https://download.lammps.org/performance/cluster-summary.json"
+  },
+  "entries": {
+    "lj-256k-double-cpu-1x64x1": {
+      "category": "cpu-mpi",
+      "input": "lj",
+      "size": "256k",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 64,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 256000,
+      "steps": 25000,
+      "samples": [
+        84406000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.36
+    },
+    "lj-256k-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "256k",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 256000,
+      "steps": 45000,
+      "samples": [
+        154639000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.37,
+      "pair": "lj-256k-double-cpu-1x64x1"
+    },
+    "lj-2M-double-cpu-1x64x1": {
+      "category": "cpu-mpi",
+      "input": "lj",
+      "size": "2M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 64,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 2048000,
+      "steps": 4000,
+      "samples": [
+        113742000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.38
+    },
+    "lj-4M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "4M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 4096000,
+      "steps": 4000,
+      "samples": [
+        228359000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.44,
+      "pair": "lj-2M-double-cpu-1x64x1"
+    },
+    "lj-2M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "2M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 2048000,
+      "steps": 8000,
+      "samples": [
+        200145000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.39,
+      "pair": "lj-2M-double-cpu-1x64x1"
+    },
+    "lj-16M-double-cpu-1x64x1": {
+      "category": "cpu-mpi",
+      "input": "lj",
+      "size": "16M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 64,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 16384000,
+      "steps": 530,
+      "samples": [
+        108233000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.39
+    },
+    "lj-32M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "32M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 32768000,
+      "steps": 530,
+      "samples": [
+        218479000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.37,
+      "pair": "lj-16M-double-cpu-1x64x1"
+    },
+    "lj-16M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "16M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 16384000,
+      "steps": 1050,
+      "samples": [
+        220662000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.37,
+      "pair": "lj-16M-double-cpu-1x64x1"
+    },
+    "rhodo-1M-double-cpu-1x64x1": {
+      "category": "cpu-mpi",
+      "input": "rhodo",
+      "size": "1M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 64,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 1024000,
+      "steps": 550,
+      "samples": [
+        7572000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.37
+    },
+    "rhodo-2M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "rhodo",
+      "size": "2M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 2048000,
+      "steps": 520,
+      "samples": [
+        14483000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.36,
+      "pair": "rhodo-1M-double-cpu-1x64x1"
+    },
+    "rhodo-1M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "rhodo",
+      "size": "1M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 1024000,
+      "steps": 1000,
+      "samples": [
+        13518000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.36,
+      "pair": "rhodo-1M-double-cpu-1x64x1"
+    },
+    "rhodo-8M-double-cpu-1x64x1": {
+      "category": "cpu-mpi",
+      "input": "rhodo",
+      "size": "8M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 64,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 8192000,
+      "steps": 70,
+      "samples": [
+        8668000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.4
+    },
+    "rhodo-16M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "rhodo",
+      "size": "16M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 16384000,
+      "steps": 70,
+      "samples": [
+        16797000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.39,
+      "pair": "rhodo-8M-double-cpu-1x64x1"
+    },
+    "rhodo-8M-double-cpu-2x64x1": {
+      "category": "two-node",
+      "input": "rhodo",
+      "size": "8M",
+      "precision": "double",
+      "package": "none",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 128,
+      "threads": 1,
+      "gpus": 0,
+      "natoms": 8192000,
+      "steps": 130,
+      "samples": [
+        16728000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.39,
+      "pair": "rhodo-8M-double-cpu-1x64x1"
+    },
+    "lj-2M-double-kokkos-omp-1x16x4": {
+      "category": "kokkos-omp",
+      "input": "lj",
+      "size": "2M",
+      "precision": "double",
+      "package": "kokkos-omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 16,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 2048000,
+      "steps": 4400,
+      "samples": [
+        119251000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.39
+    },
+    "lj-4M-double-kokkos-omp-2x16x4": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "4M",
+      "precision": "double",
+      "package": "kokkos-omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 32,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 4096000,
+      "steps": 4400,
+      "samples": [
+        239799000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.4,
+      "pair": "lj-2M-double-kokkos-omp-1x16x4"
+    },
+    "lj-16M-double-kokkos-omp-1x16x4": {
+      "category": "kokkos-omp",
+      "input": "lj",
+      "size": "16M",
+      "precision": "double",
+      "package": "kokkos-omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 16,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 16384000,
+      "steps": 530,
+      "samples": [
+        108348000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.38
+    },
+    "lj-32M-double-kokkos-omp-2x16x4": {
+      "category": "two-node",
+      "input": "lj",
+      "size": "32M",
+      "precision": "double",
+      "package": "kokkos-omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 32,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 32768000,
+      "steps": 530,
+      "samples": [
+        211712000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.39,
+      "pair": "lj-16M-double-kokkos-omp-1x16x4"
+    },
+    "rhodo-1M-double-omp-1x16x4": {
+      "category": "cpu-mpi",
+      "input": "rhodo",
+      "size": "1M",
+      "precision": "double",
+      "package": "omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 16,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 1024000,
+      "steps": 600,
+      "samples": [
+        8422000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.32
+    },
+    "rhodo-2M-double-omp-2x16x4": {
+      "category": "two-node",
+      "input": "rhodo",
+      "size": "2M",
+      "precision": "double",
+      "package": "omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 32,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 2048000,
+      "steps": 600,
+      "samples": [
+        15684000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.32,
+      "pair": "rhodo-1M-double-omp-1x16x4"
+    },
+    "rhodo-8M-double-omp-1x16x4": {
+      "category": "cpu-mpi",
+      "input": "rhodo",
+      "size": "8M",
+      "precision": "double",
+      "package": "omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 1,
+      "ranks": 16,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 8192000,
+      "steps": 75,
+      "samples": [
+        8919000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.4
+    },
+    "rhodo-16M-double-omp-2x16x4": {
+      "category": "two-node",
+      "input": "rhodo",
+      "size": "16M",
+      "precision": "double",
+      "package": "omp",
+      "api": "cpu",
+      "flags": "",
+      "nodes": 2,
+      "ranks": 32,
+      "threads": 4,
+      "gpus": 0,
+      "natoms": 16384000,
+      "steps": 75,
+      "samples": [
+        17785000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.35,
+      "pair": "rhodo-8M-double-omp-1x16x4"
+    }
+  }
+}
