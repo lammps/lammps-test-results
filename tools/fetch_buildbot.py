@@ -91,9 +91,9 @@ STATS_DAYS = 14
 # or a new one before it is on the network) would otherwise hold back every
 # day from then on, since the builds of each merge wait for it
 FINAL_DAYS = 2
-# the hours a day a worker may build, as DAY_HOURS (gpu), CPU_HOURS (rstudio)
-# and VM_START (the Windows VM) in master.cfg of lammps-buildbot; 24 elsewhere
-WINDOW_HOURS = {'gpu': 14, 'rstudio': 16, 'compute-windows': 17}
+# the hours a day a worker may build, as VM_START (the Windows VM) in master.cfg
+# of lammps-buildbot; 24 elsewhere
+WINDOW_HOURS = {'compute-windows': 17}
 # the hardware of the machines, from the monitor page of the buildbot
 HOSTS_URL = BUILDBOT + '/monitor/hosts.json'
 # results of buildbot: 2 failure, 4 exception, 6 cancelled
@@ -244,8 +244,8 @@ def day_stats(day, tz, force=False):
                if not w['name'].startswith('__')]
     names = {w['workerid']: w['name'] for w in workers}
     # no build runs for a day, so those started the day before are enough for
-    # the hours, and requests of three days for the waits (a GPU build of the
-    # evening starts the next morning, a Windows one may wait a night)
+    # the hours, and requests of three days for the waits (a Windows build
+    # may wait a night)
     builds = get(f'/builds?started_at__ge={t0 - 86400}&started_at__lt={t1}'
                  '&field=buildid&field=builderid&field=workerid&field=started_at'
                  '&field=complete_at&field=complete&field=results&field=buildrequestid')['builds']
@@ -286,8 +286,8 @@ def day_stats(day, tz, force=False):
         'canceled': sum(1 for b in today if b['results'] == CANCELLED)}
     stats['failed_builders'] = [list(f) for f in failed]
 
-    # from a merge to the last of its CPU and VM builds; the GPU builds wait
-    # for their window and are left out.  the set of a merge has its commit
+    # from a merge to the last of its CPU and VM builds; the GPU builds
+    # may wait for the benchmarks and are left out.  the set of a merge has its commit
     merge_of = {c['sourcestamp']['ssid']: c for c in merges if c.get('sourcestamp')}
     stats['merge_minutes'] = []
     unfinished = 0
@@ -310,8 +310,8 @@ def day_stats(day, tz, force=False):
         last = max(r['complete_at'] for r in mine)
         stats['merge_minutes'].append(round((last - change['when_timestamp']) / 60, 1))
 
-    # how long the CPU builds waited for a worker: they have no time window
-    # outside rstudio, so a long wait means that all workers were busy
+    # how long the CPU builds waited for a worker: they have no time
+    # window, so a long wait means that all workers were busy
     stats['queue_seconds'] = sorted(
         max(0, b['started_at'] - requests[b['buildrequestid']]['submitted_at'])
         for b in today if 'cpu' in builders[b['builderid']]['tags']

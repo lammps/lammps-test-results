@@ -691,7 +691,7 @@ the merges and the pull request pushes that were tested, the builds of branches
 (develop and maintenance, forced builds, rebuilds) and how many of them failed,
 the builds of pull requests (which fail by design whenever the pull request
 does, and are counted apart), the median time from a merge to the end of its
-last CPU and VM build (the GPU builds wait for their time window), the time
+last CPU and VM build (the GPU builds are not counted), the time
 within which 90% of the CPU builds found a worker, which grows when the CPU
 workers are short, and how much of the hours the GPU and CPU workers may build
 they did. Below it are the builders that failed on a branch in those days,

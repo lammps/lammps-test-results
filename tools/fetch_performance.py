@@ -5,8 +5,7 @@ archive them under data/performance/<machine>/<runid>/run.json.
 
 Four machines run benchmarks every night and publish them under
 https://download.lammps.org/performance/, each under a prefix of its own
-(perfdata.MACHINES): "gpu" (the machine with the V100 GPUs, after the unit
-tests of the GPU builds), "cpu" (one AMD EPYC 9474F, for the CPU styles),
+(perfdata.MACHINES): "gpu" (the machine with four V100 GPUs), "cpu" (one AMD EPYC 9474F, for the CPU styles),
 "intel" (two Intel Xeon Silver 4214, for the INTEL package with the oneAPI
 compilers), and "cluster" (two machines connected by InfiniBand, on one
 node and on both; its results also give the nodes of a run).  Each publishes

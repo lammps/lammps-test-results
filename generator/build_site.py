@@ -685,7 +685,7 @@ def buildbot_card(days, live, today=None):
              f' {one["pr_failed"]}, {n} days {week["pr_failed"]}',
              one['pr'], per_day(week['pr'], n)),
             ('merge to results', 'median time from a merge to the end of its last CPU'
-             ' and VM build (the GPU builds wait for their time window); longest: last'
+             ' and VM build (the GPU builds are not counted); longest: last'
              f' day {minutes_text(max(one["merge_minutes"], default=None))},'
              f' {n} days {minutes_text(max(week["merge_minutes"], default=None))}',
              minutes_text(buildbotdata.median(one['merge_minutes'])),
@@ -696,7 +696,7 @@ def buildbot_card(days, live, today=None):
                           buildbotdata.percentile(one['queue_seconds'], 0.9) / 60),
              minutes_text(None if not week['queue_seconds'] else
                           buildbotdata.percentile(week['queue_seconds'], 0.9) / 60)),
-            ('GPU busy', 'share of the hours the GPU workers of gpu (07:00-21:00),'
+            ('GPU busy', 'share of the hours the GPU workers of gpu,'
              ' gpu2, a01, and a02 may build that they did', busy_text(one, 'gpu'),
              busy_text(week, 'gpu')),
             ('CPU busy', 'share of the hours the CPU workers of compute, c01-c08, and'
