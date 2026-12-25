@@ -53,13 +53,15 @@ jobs:
           python3 tools/fetch_activity.py --output data/external/activity.json
           python3 tools/fetch_docs.py --output data/external/docs.json
 
+      # takes about 2 minutes and the data is per month: once a week, and with
+      # the first update of a month
       - name: Ingest core developer activity
         if: ${{ github.event_name != 'push' }}
         env:
           GH_TOKEN: ${{ secrets.TEAM_TOKEN || secrets.ISSUE_TOKEN || github.token }}
         run: |
           python3 tools/fetch_team.py --repo lammps/lammps --org lammps \
-                 --team core --output data/external/team.json
+                 --team core --days 7 --output data/external/team.json
 
       - name: Commit new data
         if: ${{ github.event_name != 'push' }}

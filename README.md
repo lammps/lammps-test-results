@@ -785,6 +785,12 @@ line chart per member and count below it. The thirteenth month is the one
 still running: it is drawn, with its last point left hollow, but left out of
 every sum, so that a partial month cannot read as a drop in activity.
 
+Collecting takes about two minutes, most of the time of an update, so the
+workflow does it once a week and with the first update of a month, which
+completes the month before (`--days 7`: nothing to do while the file is younger
+than 7 days and from the current month). Without `--days`, as in a run by hand,
+the script always collects.
+
 GitHub has no single activity endpoint, so each count is swept separately and
 bucketed here:
 

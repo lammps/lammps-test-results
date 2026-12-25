@@ -55,8 +55,14 @@ any source prints a warning and leaves an existing file untouched, so the
 dashboard keeps showing the last complete set of counts rather than a set in
 which some members silently dropped to zero.
 
+A sweep takes about two minutes, and the numbers are monthly ones.  With
+--days the script does nothing while the existing file is younger than that
+many days (by UTC date) and from the current month: the first run of a month
+always collects, which completes the month before.  Since a failed sweep
+leaves the date of the file alone, the next run tries again.
+
 Usage: python3 tools/fetch_team.py [--repo lammps/lammps] [--org lammps]
-                                   [--team core] [--months 13]
+                                   [--team core] [--months 13] [--days 7]
                                    [--output data/external/team.json]
 '''
 
@@ -346,6 +352,18 @@ def sweep_comments(repo, start, counts, totals, months):
 
 # ------------------------------------------------------------------ main
 
+def is_recent(path, days, now):
+    '''whether the file is younger than the given number of days and from the
+       current month.  a file that is missing or cannot be read is not'''
+    try:
+        with open(path) as f:
+            fetched = datetime.datetime.strptime(json.load(f)['fetched'],
+                                                 '%Y-%m-%dT%H:%M:%SZ')
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+    return ((now.date() - fetched.date()).days < days
+            and (now.year, now.month) == (fetched.year, fetched.month))
+
 def collect(repo, org, team, nmonths, today):
     window = months_back(nmonths, today)
     months = {label for label, _, _ in window}
@@ -391,11 +409,17 @@ if __name__ == "__main__":
     parser.add_argument("--team", default="core", help="Team slug")
     parser.add_argument("--months", type=int, default=13,
                         help="Months to collect, ending with the current one")
+    parser.add_argument("--days", type=int, default=0,
+                        help="Do nothing if the output file is younger than "
+                        "this and from the current month (default: always collect)")
     parser.add_argument("--output", default="data/external/team.json",
                         help="Output JSON file")
     args = parser.parse_args()
 
     now = datetime.datetime.now(datetime.timezone.utc)
+    if is_recent(args.output, args.days, now):
+        print(f"{args.output}: less than {args.days} days old, nothing to do")
+        sys.exit(0)
     try:
         data = collect(args.repo, args.org, args.team, args.months, now)
     except Exception as err:
