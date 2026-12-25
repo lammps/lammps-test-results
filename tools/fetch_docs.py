@@ -38,6 +38,9 @@ import sys
 import time
 import urllib.request
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import sourceurl
+
 # the published manual variants in the order they are shown on the dashboard:
 # development version, current patch release, most recent stable release
 SOURCES = (
@@ -55,7 +58,7 @@ def fetch_json(url, attempts=ATTEMPTS):
     for attempt in range(attempts):
         try:
             request = urllib.request.Request(
-                url, headers={'User-Agent': 'lammps-test-results ingest'})
+                sourceurl.read_from(url), headers={'User-Agent': 'lammps-test-results ingest'})
             with urllib.request.urlopen(request, timeout=30) as response:
                 return json.loads(response.read().decode('utf-8'))
         except Exception as err:

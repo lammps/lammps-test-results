@@ -68,8 +68,7 @@ WEEK = 7
 # builder -> configuration of the unit-tests suite.  the first ones continue
 # the configurations that came from GitHub Actions until November 2026
 # (linux-arm64: December 2026), under the same names, so that their history
-# goes on (tools/ingest_actions.py takes them from there no more); intel-mkl
-# and macos-x86_64 continue those of the nightly runs of two test machines
+# goes on; intel-mkl and macos-x86_64 continue those of the nightly runs of two test machines
 # (until December 2026), and the builders with NVIDIA GPUs and with
 # KOKKOS/OpenMP replace the six nightly builds of the GPU machine, under names
 # of their own, since those tested the GPU package and KOKKOS in one build

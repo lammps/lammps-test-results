@@ -5,37 +5,32 @@ website and a rolling GitHub status issue.
 
 ## How it works
 
-- GitHub Actions workflows in [lammps/lammps](https://github.com/lammps/lammps)
-  upload JUnit XML test results as artifacts for post-merge runs on the
-  `develop` branch (regression tests: merged `run.json` + JUnit XML; unit
-  tests: one `junit-<config>` artifact per platform/configuration).
-- The example input check runs on the [LAMMPS buildbot](https://ci.lammps.org)
-  for every merge, and its results are taken from the public REST API of the
-  buildbot (`tools/fetch_buildbot.py`, see below), as are the unit tests of
-  15 of its builders and the statistics of the buildbot card.
+- The example input check and the unit tests run on the
+  [LAMMPS buildbot](https://ci.lammps.org) for every merge into the `develop`
+  branch, and their results are taken from its public REST API
+  (`tools/fetch_buildbot.py`, see below), as are the statistics of the
+  buildbot card.
 - The full regression tests run on the LAMMPS buildbot after every merge
-  into `develop`, with a much more complete LAMMPS configuration than GitHub
-  Actions could compile, and their results are taken from its REST API as
-  well (`tools/fetch_regression.py`, see below). The same input decks are
+  into `develop`, and their results are taken from its REST API as well
+  (`tools/fetch_regression.py`, see below). The same input decks are
   run in four configurations: `serial` (one MPI task), `parallel` (4 MPI
   tasks), `openmp` (2 MPI tasks with 2 OpenMP threads each, through the
   OPENMP package), and `kokkos` (the same through KOKKOS/OpenMP).
 - A dedicated machine runs the unit tests in its native GCC build of x86_64
   Linux and publishes them as a JUnit XML file next to the coverage report
   (`tools/fetch_unittest.py`, see below). That build has a far more complete
-  package selection than the GitHub Actions runners compile, so it covers
-  several hundred tests more than any of the configurations ingested from
-  there.
+  package selection than the other builders, so it covers several hundred
+  tests more than any of their configurations.
 - The [update workflow](.github/workflows/update.yml) in this repository
-  ingests new artifacts (`tools/ingest_actions.py`), the example input checks,
-  unit tests, and regression tests of the buildbot (`tools/fetch_buildbot.py`,
+  ingests the example input checks, unit tests, and regression tests of the
+  buildbot (`tools/fetch_buildbot.py`,
   `tools/fetch_regression.py`), and the latest published unit test results
   (`tools/fetch_unittest.py`), records when the branches those were run on
   last moved (`tools/fetch_pushes.py`), archives one `run.json`
   per run under `data/<suite>/<runid>/`, rebuilds the website
   (`generator/build_site.py`), deploys it to GitHub Pages, and updates the
   rolling status issue (`tools/update_issue.py`). It runs once a day, at
-  10:37 UTC: after the nightly runs of the test machines, and before people
+  12:37 UTC: after the nightly runs of the test machines, and before people
   in the US get to work. Only the latest result of those machines is
   published, so one that is replaced before the next poll is not archived;
   that is intended, since test failures are fixed on the latest state.
@@ -83,7 +78,7 @@ Everything only needs the Python standard library (plus the `gh` CLI for the
 scripts that talk to GitHub):
 
     python3 generator/build_site.py             # data/ -> _site/
-    python3 tools/ingest_actions.py --dry-run   # what would be ingested
+    python3 tools/fetch_buildbot.py --dry-run   # what would be ingested
     python3 tools/fetch_regression.py --dry-run # latest regression results
     python3 tools/fetch_performance.py --dry-run  # latest benchmark results
     python3 tools/perf_reference.py --machine <m> --match <regex> --note <why>
@@ -99,13 +94,20 @@ scripts that talk to GitHub):
 or `tools/junit_to_json.py` (any JUnit XML file, e.g. from
 `ctest --output-junit`).
 
+The collectors name their sources by the public address, and record that one.
+On the machine that serves these addresses they can read the same data without
+the web server: the environment variable `DASHBOARD_DATA_URLS` lists pairs of a
+public prefix and the one to read from instead (`tools/sourceurl.py`), e.g.
+
+    DASHBOARD_DATA_URLS="https://ci.lammps.org/api/=http://127.0.0.1:8010/api/" \
+        python3 tools/fetch_buildbot.py --dry-run
+
 ## Data layout
 
     data/<suite>/<runid>/run.json
 
-`<suite>` is `quick-regression`, `kokkos-regression`, `check-examples`,
-`full-regression/<config>`,
-or `unit-tests/<config>`: a suite that is run in more than one configuration
+`<suite>` is `check-examples`, `full-regression/<config>`, or
+`unit-tests/<config>`: a suite that is run in more than one configuration
 keeps them in subdirectories and appears once per configuration. `<runid>` is
 `<ISO timestamp>_<short sha>` and sorts chronologically. The `run.json` format
 is documented in `tools/rundata.py`; a test is recorded there as `passed`,
@@ -267,62 +269,6 @@ lazily, only as far as it needs them). Otherwise a test that keeps failing but
 flaps through a timeout would be announced as a new failure every time it came
 back - which is exactly what the archived parallel runs did on 2026-07-27.
 
-## Incomplete ingestion
-
-An ingest pass never fails the job it runs in. What it could not take in is
-written to `data/external/ingest.json` and to the job log instead. A failed
-job would publish nothing at all and leave the previous page standing; the
-point of the report is that a short pass still publishes what it did get and
-records what is missing.
-
-Three things are reported. Runs that did not come in for a reason another
-pass may not hit - an artifact that did not download, a zip without the file
-it should hold, an XML that does not parse - are listed under `pending` and
-retried on the following passes **by run id**, which does not depend on the
-run listing at all: a run that has meanwhile scrolled out of the window is
-still reachable that way. After `ingest_actions.MAX_ATTEMPTS` tries the run
-is reported as a problem rather than queued forever. Runs that carry nothing
-this repository can read are listed under `problems`, but only where they
-would have advanced a suite: a run older than what the suite already holds
-is not a gap in its history, which keeps the tail of runs left behind by a
-corrected workflow out of the report.
-
-The third is the run listing itself. The window is the completed runs on
-`develop` created in the last `--days` days (7 by default), capped at
-`--max-runs`; lammps/lammps produces some 25 to 55 of those a day. The date
-bound is what makes the listing reliable: filtered by branch and status, the
-runs API answers from a search that is documented to return at most 1,000
-results, and without a date the search matches every run `develop` ever had
-(some 2500). Which part of them a request then gets is arbitrary - on
-2026-09-29, requests a minute apart got listings that began in April, in
-July, or a week back, and passes kept archiving nothing while the dashboard
-fell days behind. Bounded by date, the same search comes back complete and
-current on every request. A listing that comes back out of order - as one did on 2026-08-28, during the
-GitHub Actions outage of that week - need not reach the newest runs at all,
-and the pass then finds nothing new and looks exactly like an idle poll,
-while the results it was meant to pick up quietly scroll out of reach. Each
-pass therefore checks that the listing is newest-first and that the latest
-start of a run in it is not earlier than that of a run already archived from
-GitHub Actions (the runs of the test machines, which share the `unit-tests`
-directory, are left out of that comparison).
-
-The stale listings seen before the date bound was added - on 2026-09-24,
-one request got a listing that began a week back and another one that held
-nothing newer than July - were the same effect. A listing that fails either
-check is still fetched again, up to `LISTING_ATTEMPTS` times and
-`LISTING_PAUSE` seconds apart. Where none holds up, the pass does not stop:
-it ingests what the last listing holds and sets `recheck`, which makes the
-next pass examine a window `RECHECK_FACTOR` times wider (in runs and in days,
-the latter up to `RECHECK_MAX_DAYS`, which keeps the search well below its
-1,000 results), so that whatever
-the bad listing skipped is picked up on the next round.
-
-None of this is shown on the dashboard, which is public: the badges of the
-workflows show directly whether a GitHub Actions run failed, and a gap the
-ingestion leaves is closed by its next pass. `api/summary.json` carries the
-whole report, though, so that whoever gates a nightly run on the snapshot
-can tell a suite that reported nothing from one whose result never arrived.
-
 ## Overdue results
 
 What the dashboard does warn about, in a banner it leads with, is data that
@@ -360,11 +306,12 @@ the other three did on 2026-09-05 and caught up only on the 8th.
 
 An overdue suite carries a warning sign, and its commit and time turn red.
 `api/summary.json` lists the overdue suites with the reason under `overdue`.
-An ingest report that has not been rewritten in `INGEST_STALE_HOURS` (50)
-also gets the banner: the collectors are polled once a day, and a collection
-that stopped leaves the same data behind as one that found nothing. The
-scheduled job rewrites the report right before it builds the site, so this
-is only ever seen on a site rebuilt after a push to this repository.
+A live state of the buildbot (`data/external/buildbot.json`) that has not been
+rewritten in `COLLECT_STALE_HOURS` (50) also gets the banner: the collectors are
+polled once a day, and a collection that stopped leaves the same data behind as
+one that found nothing. The scheduled job rewrites the file right before it
+builds the site, so this is only seen on a site rebuilt after a push to this
+repository, or when the buildbot could not be reached for two days.
 
 ## Example input check
 
@@ -406,24 +353,15 @@ cards (`rundata.SUITE_ORDER`), names it *Example Input Check*
 (`rundata.SUITE_TITLES`), and spells out on its run pages what it runs
 (`rundata.SUITE_DETAILS`), since the name of the suite says neither.
 
-The same pull request adds `unittest-fftw.yaml` (*Unittest for Linux, FFTW3
-and KOKKOS OpenMP*): the unit tests in the build configuration the example
-check uses - MPI enabled, FFTW3 instead of KISS FFT, the KOKKOS package with
-its OpenMP backend, and the default (smallbig) integer sizes, which no other
-Actions configuration has. Its results are ingested like those of the other
-unit test workflows, as `unit-tests/linux-x86_64-fftw`.
-
 ## Published unit test run
 
 `tools/fetch_unittest.py` archives
 <https://download.lammps.org/coverage/junit.xml> under
 `unit-tests/linux-x86_64-gcc`. This is the unit test suite run in the same
 pass as the coverage report, in the machine's native GCC build of x86_64
-Linux: a package selection far more complete than the GitHub Actions runners
-compile, and the only configuration in the matrix that is not ingested from
-there. It is published in the `ctest --output-junit` format, which the
-converter for the GitHub Actions artifacts already reads
-(`tools/junit_to_json.py`).
+Linux: a package selection far more complete than that of the other builders.
+It is published in the `ctest --output-junit` format, which
+`tools/junit_to_json.py` reads.
 
 Publication works as for the regression results - a single file rewritten in
 place - so the same rules apply, and they are implemented by the same helpers
@@ -487,10 +425,7 @@ above), for the builders in `buildbotdata.UNITTEST_BUILDERS`:
   Raspberry Pi 5.  The builds are not the same as on GitHub Actions (Rocky
   Linux 10 with GCC 14, MPI in some of them; see the guide of the buildbot),
   so the first run of the buildbot in each of them lists tests that came or
-  went (`linux-arm64` lost the Fortran, Python, and `geturl` tests).
-  `tools/ingest_actions.py` no longer takes these configurations from the
-  workflows (`BUILDBOT_CONFIGS`), so that a workflow that still runs does not
-  add a second run of each merge;
+  went (`linux-arm64` lost the Fortran, Python, and `geturl` tests);
 - and the ones no other source covers: `linux-x86_64-basic` (`gcc-basic`, the
   packages of the basic preset only), `linux-x86_64-alma9` (`gcc11-alma9`,
   AlmaLinux 9 with GCC 11 and the oldest CMake LAMMPS accepts),

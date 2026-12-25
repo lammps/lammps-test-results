@@ -37,9 +37,13 @@ Usage: python3 tools/fetch_coverity.py [--project lammps-lammps]
 
 from argparse import ArgumentParser
 import json
+import os
 import re
 import sys
 import urllib.request
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import sourceurl
 
 # the build submitted for scanning, published by the same machine and next to
 # the reports of the nightly static analysis, but on a schedule of its own:
@@ -69,7 +73,7 @@ def scrape(url):
 
 def fetch_json(url):
     request = urllib.request.Request(
-        url, headers={'User-Agent': 'lammps-test-results ingest'})
+        sourceurl.read_from(url), headers={'User-Agent': 'lammps-test-results ingest'})
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.loads(response.read().decode('utf-8'))
 

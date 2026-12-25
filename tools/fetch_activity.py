@@ -3,7 +3,7 @@
 Fetch repository activity statistics for lammps/lammps from the GitHub API
 and store them as data/external/activity.json for the dashboard.
 
-Uses the "gh" CLI for authentication (like ingest_actions.py). The weekly
+Uses the "gh" CLI for authentication. The weekly
 commit statistics endpoint may reply 202 (statistics being computed) on the
 first request; it is retried a few times and skipped if still unavailable,
 in which case an existing file is left untouched.

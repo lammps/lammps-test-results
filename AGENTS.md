@@ -7,9 +7,10 @@ section for the part you change, and update it in the same change.
 
 ## Layout
 
-- `tools/fetch_*.py`, `tools/ingest_actions.py`: collect results (GitHub Actions
-  artifacts, the REST API of https://ci.lammps.org, files published on
-  download.lammps.org) into `data/<suite>/<runid>/run.json` and related files.
+- `tools/fetch_*.py`: collect results (the REST API of https://ci.lammps.org, files
+  published on download.lammps.org, the GitHub API) into
+  `data/<suite>/<runid>/run.json` and related files.
+- `tools/sourceurl.py`: where the collectors read public addresses from.
 - `tools/*data.py`: the data formats, shared by the collectors and the generator.
 - `generator/build_site.py`: builds the static site from `data/` into `_site/`.
 - `tools/update_issue.py`: rewrites the status issue and posts the comments.

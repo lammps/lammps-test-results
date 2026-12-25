@@ -18,6 +18,9 @@ import os
 import sys
 import urllib.request
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import sourceurl
+
 SOURCES = {
     'analysis': 'https://download.lammps.org/analysis/summary.json',
     'coverage': 'https://download.lammps.org/coverage/summary.json',
@@ -25,7 +28,7 @@ SOURCES = {
 
 def fetch_json(url):
     request = urllib.request.Request(
-        url, headers={'User-Agent': 'lammps-test-results ingest'})
+        sourceurl.read_from(url), headers={'User-Agent': 'lammps-test-results ingest'})
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.loads(response.read().decode('utf-8'))
 

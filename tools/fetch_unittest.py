@@ -6,9 +6,8 @@ archive them under data/unit-tests/<config>/<runid>/run.json.
 This is the unit test suite as it is run on the dedicated machine that also
 produces the code coverage report, in one build and one pass: a native GCC
 build of x86_64 Linux with a far more complete package selection than the
-GitHub Actions runners compile, which is why it reports several hundred tests
-more than any of the configurations ingested from there
-(tools/ingest_actions.py). It is published next to the coverage report as
+builders of the buildbot compile, which is why it reports several hundred tests
+more than any of their configurations. It is published next to the coverage report as
 junit.xml, in the "ctest --output-junit" format.
 
 That format records neither the commit nor the branch, stamps the run in the
@@ -83,11 +82,12 @@ SUMMARY_PROPERTIES = ('operating_system', 'compiler')
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import junit_to_json
 import rundata
+import sourceurl
 
 def fetch_url(url):
     '''return the raw document and its publication time (or None)'''
     request = urllib.request.Request(
-        url, headers={'User-Agent': 'lammps-test-results ingest'})
+        sourceurl.read_from(url), headers={'User-Agent': 'lammps-test-results ingest'})
     with urllib.request.urlopen(request, timeout=60) as response:
         raw = response.read()
         modified = response.headers.get('Last-Modified')

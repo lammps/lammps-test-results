@@ -401,9 +401,7 @@ def stale_chain_parts(summary):
 
 # the dashboard warns about data that is out of date, and only where that
 # needs somebody's attention.  a GitHub Actions run does not: its badge says
-# directly whether it failed, and a run the ingestion missed is picked up by
-# its next pass (data/external/ingest.json keeps the record of each pass, and
-# api/summary.json carries it).  what does is a test machine that has stopped
+# directly whether it failed.  what does is a test machine that has stopped
 # publishing, and a collection that has stopped altogether.
 #
 # the test machines (the suites collected from download.lammps.org, whose
@@ -419,12 +417,12 @@ def stale_chain_parts(summary):
 # (tools/fetch_pushes.py); a branch that is not on GitHub has none, and a
 # result of it is not judged
 OVERDUE_HOURS = rundata.OVERDUE_HOURS
-# the collectors are polled once a day, so a report of tools/ingest_actions.py
-# that has not been rewritten in two days means the collection itself
-# stopped, and every result on the page may be older than it looks.  a site
-# built by the scheduled job has just rewritten it, so this is only ever
+# the collectors are polled once a day, and tools/fetch_buildbot.py rewrites
+# data/external/buildbot.json each time: when that is older than two days, the
+# collection itself stopped (or cannot reach the buildbot), and every result on the page may be older than it looks.  a site
+# built by the scheduled job has a new one, so this is only ever
 # seen on a site rebuilt after a push to this repository
-INGEST_STALE_HOURS = 50
+COLLECT_STALE_HOURS = 50
 # the nightly package builds are not a suite, but are judged like one, by the
 # branch and commit they report.  they are listed under this name
 NIGHTLY_SUITE = 'nightly-builds'
@@ -483,10 +481,10 @@ def overdue_state(summary, now=None):
         state['suites'][NIGHTLY_SUITE] = text
         state['entries'].append((text, latest.get('url', NIGHTLY_URL)))
     notes = []
-    report = external.get('ingest')
+    report = external.get('buildbot')
     if report:
         age = docsdata.parse_iso(report.get('generated', ''))
-        if age is None or (now - age).total_seconds() > INGEST_STALE_HOURS * 3600:
+        if age is None or (now - age).total_seconds() > COLLECT_STALE_HOURS * 3600:
             notes.append('the results were last collected on '
                          + (utc_stamp(report.get('generated')) or 'an unknown date'))
     if state['entries']:
@@ -2502,10 +2500,6 @@ if __name__ == "__main__":
                       for s in summary['suites']]}
     if summary.get('compare'):
         api['compare'] = summary['compare']
-    # whoever gates a nightly run on this snapshot has to be able to tell a
-    # suite that reported nothing from one whose result never arrived
-    if 'ingest' in summary['external']:
-        api['ingest'] = summary['external']['ingest']
     api['overdue'] = overdue_state(summary)['suites']
     # the newest night of the performance benchmarks: per category the
     # percentage of its references, and what each machine last ran

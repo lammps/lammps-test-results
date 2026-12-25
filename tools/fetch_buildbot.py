@@ -21,9 +21,8 @@ lammps/lammps - forced builds of develop included, as the manually dispatched
 runs of the workflows were, but not those of a fork or of another branch, nor
 the builds of pull requests, which have builders of their own - and has that
 log.  A build that ended before the step, e.g. in its compile, has none, and
-there is nothing to archive.  The run directory is named as the ones of the
-workflow runs (tools/ingest_actions.py), from the time the build started and
-the commit it built; the run links to the build page and records the log it
+there is nothing to archive.  The run directory is named after the time the
+build started and the commit it built; the run links to the build page and records the log it
 came from as its source_url.  Ingestion is keyed on the run directory, so this
 script can run as often as necessary.  Where a builder continues the runs of
 another source, builds from before the last of those are left out, so that the
@@ -68,6 +67,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import buildbotdata
 import junit_to_json
 import rundata
+import sourceurl
 
 BUILDBOT = 'https://ci.lammps.org'
 API = BUILDBOT + '/api/v2'
@@ -76,7 +76,7 @@ BRANCH = 'develop'
 # the builds of the scheduler carry the repository of its poller; a forced
 # build carries none, unless a fork was named in the force dialog
 REPOSITORIES = ('', 'https://github.com/lammps/lammps.git')
-# as far back as tools/ingest_actions.py looks for workflow runs
+# how far back to look for builds with test results
 LOOKBACK_DAYS = 7
 MAX_BUILDS = 200
 
@@ -103,7 +103,7 @@ CANCELLED = 6
 def api(path):
     '''the raw answer of the REST API to a path below /api/v2'''
     request = urllib.request.Request(
-        API + path, headers={'User-Agent': 'lammps-test-results ingest'})
+        sourceurl.read_from(API + path), headers={'User-Agent': 'lammps-test-results ingest'})
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
 
@@ -377,7 +377,7 @@ def snapshot(path, dry_run=False):
              'workers': len(workers),
              'disconnected': sorted(w['name'] for w in workers if not w['connected_to'])}
     try:
-        request = urllib.request.Request(HOSTS_URL,
+        request = urllib.request.Request(sourceurl.read_from(HOSTS_URL),
                                          headers={'User-Agent': 'lammps-test-results ingest'})
         with urllib.request.urlopen(request, timeout=60) as response:
             hosts = json.loads(response.read())
