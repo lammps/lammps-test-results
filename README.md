@@ -21,16 +21,17 @@ website and a rolling GitHub status issue.
   (`tools/fetch_unittest.py`, see below). That build has a far more complete
   package selection than the other builders, so it covers several hundred
   tests more than any of their configurations.
-- The [update workflow](.github/workflows/update.yml) in this repository
+- The builder [`dashboard`](https://ci.lammps.org) of the LAMMPS buildbot
   ingests the example input checks, unit tests, and regression tests of the
   buildbot (`tools/fetch_buildbot.py`,
   `tools/fetch_regression.py`), and the latest published unit test results
   (`tools/fetch_unittest.py`), records when the branches those were run on
   last moved (`tools/fetch_pushes.py`), archives one `run.json`
   per run under `data/<suite>/<runid>/`, rebuilds the website
-  (`generator/build_site.py`), deploys it to GitHub Pages, and updates the
+  (`generator/build_site.py`), publishes it as
+  <https://dashboard.lammps.org/>, and updates the
   rolling status issue (`tools/update_issue.py`). It runs once a day, at
-  12:37 UTC: after the nightly runs of the test machines, and before people
+  07:00 New York time: after the nightly runs of the test machines, and before people
   in the US get to work. Only the latest result of those machines is
   published, so one that is replaced before the next poll is not archived;
   that is intended, since test failures are fixed on the latest state.
@@ -309,7 +310,7 @@ An overdue suite carries a warning sign, and its commit and time turn red.
 A live state of the buildbot (`data/external/buildbot.json`) that has not been
 rewritten in `COLLECT_STALE_HOURS` (50) also gets the banner: the collectors are
 polled once a day, and a collection that stopped leaves the same data behind as
-one that found nothing. The scheduled job rewrites the file right before it
+one that found nothing. The daily build rewrites the file right before it
 builds the site, so this is only seen on a site rebuilt after a push to this
 repository, or when the buildbot could not be reached for two days.
 
@@ -721,7 +722,7 @@ still running: it is drawn, with its last point left hollow, but left out of
 every sum, so that a partial month cannot read as a drop in activity.
 
 Collecting takes about two minutes, most of the time of an update, so the
-workflow does it once a week and with the first update of a month, which
+daily build does it once a week and with the first update of a month, which
 completes the month before (`--days 7`: nothing to do while the file is younger
 than 7 days and from the current month). Without `--days`, as in a run by hand,
 the script always collects.
@@ -777,9 +778,8 @@ avoided throughout in favour of GraphQL search. Nothing is collected
 incrementally - the whole window is swept each time, so a month that gains a
 late edit or loses a deleted comment stays correct.
 
-Reading team membership needs a token with the `read:org` scope, which the
-repository `GITHUB_TOKEN` of Actions does not have; the workflow takes one
-from the `TEAM_TOKEN` secret (falling back to `ISSUE_TOKEN`). As in
+Reading team membership needs a token with the `read:org` scope, or a
+fine-grained one with the permission to read the members of the organization. As in
 `tools/fetch_activity.py`, an incomplete sweep is never published: any failure
 warns and leaves an existing file untouched, so the page keeps showing the
 last complete set of counts rather than one in which some members silently

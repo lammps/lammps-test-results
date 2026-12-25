@@ -419,9 +419,9 @@ def stale_chain_parts(summary):
 OVERDUE_HOURS = rundata.OVERDUE_HOURS
 # the collectors are polled once a day, and tools/fetch_buildbot.py rewrites
 # data/external/buildbot.json each time: when that is older than two days, the
-# collection itself stopped (or cannot reach the buildbot), and every result on the page may be older than it looks.  a site
-# built by the scheduled job has a new one, so this is only ever
-# seen on a site rebuilt after a push to this repository
+# collection itself stopped (or cannot reach the buildbot), and every result on
+# the page may be older than it looks.  a site made by the daily build has a new
+# one, so this is only ever seen on a site rebuilt after a push to this repository
 COLLECT_STALE_HOURS = 50
 # the nightly package builds are not a suite, but are judged like one, by the
 # branch and commit they report.  they are listed under this name

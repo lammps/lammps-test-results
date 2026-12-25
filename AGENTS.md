@@ -14,14 +14,16 @@ section for the part you change, and update it in the same change.
 - `tools/*data.py`: the data formats, shared by the collectors and the generator.
 - `generator/build_site.py`: builds the static site from `data/` into `_site/`.
 - `tools/update_issue.py`: rewrites the status issue and posts the comments.
-- `.github/workflows/update.yml`: runs all of it once a day and commits the new data.
+- The builder `dashboard` of https://ci.lammps.org (`master/master.cfg` in
+  lammps/lammps-buildbot) runs all of it once a day, commits the new data and publishes
+  the site.  A push of anything but `data/` makes it rebuild the site from `main`.
 
 ## Rules
 
 - **Python standard library only**, plus the `gh` command for the scripts that talk
   to GitHub.  No new dependencies.
-- **`data/` is written by the update workflow.**  Do not edit archived results by
-  hand, and run `git pull` before working: the workflow commits every day.  `_site/`
+- **`data/` is written by the builder `dashboard`.**  Do not edit archived results by
+  hand, and run `git pull` before working: the builder commits every day.  `_site/`
   is generated and ignored by git.
 - **The dashboard is a summary and an entry point.**  Detailed reports (coverage,
   static analysis) stay on download.lammps.org and are linked, not reproduced.  Only
