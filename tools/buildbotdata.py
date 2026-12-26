@@ -37,7 +37,7 @@ rebuilds; "failed" counts those that failed or broke (pull request builds
 fail by design whenever the pull request does, so they are counted apart).
 The pools are "gpu" (the GPU machines: gpu within its build window, gpu2,
 a01, and a02), "cpu" (compute, c01-c08, and rstudio within its window), "vm"
-(the VMs on compute), and for each machine with builders of its own (amd,
+(the VMs), and for each machine with builders of its own (amd,
 amd2, amd3, pi1, pi2, web, macmini, macpro) its name.  The days archived up
 to December 2026 count gpu2, a01, a02, and those machines as "vm".
 
@@ -68,39 +68,39 @@ WEEK = 7
 # builder -> configuration of the unit-tests suite.  the first ones continue
 # the configurations that came from GitHub Actions until November 2026
 # (linux-arm64: December 2026), under the same names, so that their history
-# goes on; intel-mkl and macos-x86_64 continue those of the nightly runs of two test machines
+# goes on; linux-x86-oneapi and macos12-x86-clang continue those of the nightly runs of two test machines
 # (until December 2026), and the builders with NVIDIA GPUs and with
 # KOKKOS/OpenMP replace the six nightly builds of the GPU machine, under names
 # of their own, since those tested the GPU package and KOKKOS in one build
 UNITTEST_BUILDERS = {
-    'kokkos-serial-double': 'kokkos-serial-double',
-    'kokkos-serial-mixed': 'kokkos-serial-mixed',
-    'kokkos-serial-single': 'kokkos-serial-single',
-    'gcc-bigbig': 'linux-x86_64-bigbig',
-    'gcc-fftsingle': 'linux-x86_64-fftsingle',
-    'windows-msvc': 'windows-msvc',
-    'macos-arm64': 'macos-arm64',
-    'linux-arm64': 'linux-arm64',
-    'gcc-basic': 'linux-x86_64-basic',
-    'gcc11-alma9': 'linux-x86_64-alma9',
-    'clang-cxx17': 'linux-x86_64-clang',
-    'cpp23-gcc': 'linux-x86_64-cpp23-gcc',
-    'cpp23-clang': 'linux-x86_64-cpp23-clang',
-    'macos26-x86_64': 'macos26-x86_64',
-    'freebsd-x86_64': 'freebsd-x86_64',
-    'macos-x86_64': 'macos-x86_64',
-    'intel-mkl': 'linux-x86_64-oneapi',
-    'gpu-cuda-double': 'gpu-cuda-double',
-    'gpu-cuda-mixed': 'gpu-cuda-mixed',
-    'gpu-cuda-single': 'gpu-cuda-single',
-    'gpu-opencl-double': 'gpu-opencl-double',
-    'gpu-opencl-mixed': 'gpu-opencl-mixed',
-    'kokkos-cuda-double': 'kokkos-cuda-double',
-    'kokkos-cuda-mixed': 'kokkos-cuda-mixed',
-    'kokkos-cuda-single': 'kokkos-cuda-single',
-    'kokkos-openmp-double': 'kokkos-openmp-double',
-    'kokkos-openmp-mixed': 'kokkos-openmp-mixed',
-    'kokkos-openmp-single': 'kokkos-openmp-single',
+    'linux-x86-kokkos-serial-double': 'kokkos-serial-double',
+    'linux-x86-kokkos-serial-mixed': 'kokkos-serial-mixed',
+    'linux-x86-kokkos-serial-single': 'kokkos-serial-single',
+    'linux-x86-gcc-bigbig': 'linux-x86_64-bigbig',
+    'linux-x86-gcc-fftsingle': 'linux-x86_64-fftsingle',
+    'windows-x86-msvc': 'windows-msvc',
+    'macos-arm64-clang': 'macos-arm64',
+    'linux-arm64-gcc': 'linux-arm64',
+    'linux-x86-gcc-basic': 'linux-x86_64-basic',
+    'linux-x86-gcc-el9': 'linux-x86_64-alma9',
+    'linux-x86-clang-cxx17': 'linux-x86_64-clang',
+    'linux-x86-gcc-cxx23': 'linux-x86_64-cpp23-gcc',
+    'linux-x86-clang-cxx23': 'linux-x86_64-cpp23-clang',
+    'macos26-x86-clang': 'macos26-x86_64',
+    'freebsd-x86-clang': 'freebsd-x86_64',
+    'macos12-x86-clang': 'macos-x86_64',
+    'linux-x86-oneapi': 'linux-x86_64-oneapi',
+    'linux-x86-gpu-cuda-double': 'gpu-cuda-double',
+    'linux-x86-gpu-cuda-mixed': 'gpu-cuda-mixed',
+    'linux-x86-gpu-cuda-single': 'gpu-cuda-single',
+    'linux-x86-gpu-opencl-double': 'gpu-opencl-double',
+    'linux-x86-gpu-opencl-mixed': 'gpu-opencl-mixed',
+    'linux-x86-kokkos-cuda-double': 'kokkos-cuda-double',
+    'linux-x86-kokkos-cuda-mixed': 'kokkos-cuda-mixed',
+    'linux-x86-kokkos-cuda-single': 'kokkos-cuda-single',
+    'linux-x86-kokkos-openmp-double': 'kokkos-openmp-double',
+    'linux-x86-kokkos-openmp-mixed': 'kokkos-openmp-mixed',
+    'linux-x86-kokkos-openmp-single': 'kokkos-openmp-single',
 }
 # everything taken from builds of develop: builder -> (step, suite, title of
 # the run).  the step keeps the JUnit file as its log "junit"

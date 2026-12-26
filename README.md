@@ -420,27 +420,30 @@ above), for the builders in `buildbotdata.UNITTEST_BUILDERS`:
 
 - under the names of the GitHub Actions configurations they replaced in
   November 2026, so that their history goes on: `kokkos-serial-double`,
-  `-mixed`, and `-single` (builders of the same names), `linux-x86_64-bigbig`
-  (`gcc-bigbig`), `linux-x86_64-fftsingle` (`gcc-fftsingle`), `windows-msvc`,
-  and `macos-arm64`; and `linux-arm64` in December 2026, which runs on two
+  `-mixed`, and `-single` (builders `linux-x86-kokkos-serial-<precision>`), `linux-x86_64-bigbig`
+  (`linux-x86-gcc-bigbig`), `linux-x86_64-fftsingle` (`linux-x86-gcc-fftsingle`),
+  `windows-msvc` (`windows-x86-msvc`), and `macos-arm64` (`macos-arm64-clang`);
+  and `linux-arm64` (`linux-arm64-gcc`) in December 2026, which runs on two
   Raspberry Pi 5.  The builds are not the same as on GitHub Actions (Rocky
   Linux 10 with GCC 14, MPI in some of them; see the guide of the buildbot),
   so the first run of the buildbot in each of them lists tests that came or
   went (`linux-arm64` lost the Fortran, Python, and `geturl` tests);
-- and the ones no other source covers: `linux-x86_64-basic` (`gcc-basic`, the
-  packages of the basic preset only), `linux-x86_64-alma9` (`gcc11-alma9`,
+- and the ones no other source covers: `linux-x86_64-basic` (`linux-x86-gcc-basic`, the
+  packages of the basic preset only), `linux-x86_64-alma9` (`linux-x86-gcc-el9`,
   AlmaLinux 9 with GCC 11 and the oldest CMake LAMMPS accepts),
-  `linux-x86_64-clang` (`clang-cxx17`), `linux-x86_64-cpp23-gcc` and
-  `linux-x86_64-cpp23-clang` (C++23), `macos26-x86_64`, and `freebsd-x86_64`;
-- `linux-x86_64-oneapi` (`intel-mkl`, the Intel oneAPI compilers with MKL),
-  `macos-x86_64`, and `gpu-cuda-<precision>`, `gpu-opencl-<precision>`,
+  `linux-x86_64-clang` (`linux-x86-clang-cxx17`), `linux-x86_64-cpp23-gcc` and
+  `linux-x86_64-cpp23-clang` (`linux-x86-gcc-cxx23`, `linux-x86-clang-cxx23`),
+  `macos26-x86_64` (`macos26-x86-clang`), and `freebsd-x86_64`
+  (`freebsd-x86-clang`);
+- `linux-x86_64-oneapi` (`linux-x86-oneapi`, the Intel oneAPI compilers with MKL),
+  `macos-x86_64` (`macos12-x86-clang`), and `gpu-cuda-<precision>`, `gpu-opencl-<precision>`,
   `kokkos-cuda-<precision>` and `kokkos-openmp-<precision>` (builders of the
-  same names; OpenCL without single precision).
+  same names with `linux-x86-` in front; OpenCL without single precision).
 
 The builders with GPUs run only the tests of their package. Until December 2026
 the GPU package and KOKKOS were tested together in nightly builds of the GPU
 machine, whose runs (`cuda-<precision>`, `opencl-<precision>`) have been
-removed. `intel-mkl` and `macos-x86_64` continue the archived runs of nightly
+removed. `linux-x86_64-oneapi` and `macos-x86_64` continue the archived runs of nightly
 tests on two other machines, which had Intel MPI and more packages: the first
 run of the buildbot in each of them lists the tests that went. Where a builder
 continues another source, `fetch_buildbot.py` takes only builds that started

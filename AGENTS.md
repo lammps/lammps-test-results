@@ -15,7 +15,7 @@ section for the part you change, and update it in the same change.
 - `generator/build_site.py`: builds the static site from `data/` into `_site/`.
 - `tools/update_issue.py`: rewrites the status issue and posts the comments.
 - The builder `dashboard` of https://ci.lammps.org (`master/master.cfg` in
-  lammps/lammps-buildbot) runs all of it once a day, commits the new data and publishes
+  lammps/devops) runs all of it once a day, commits the new data and publishes
   the site.  A push of anything but `data/` makes it rebuild the site from `main`.
 
 ## Rules

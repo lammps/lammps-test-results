@@ -91,9 +91,9 @@ STATS_DAYS = 14
 # or a new one before it is on the network) would otherwise hold back every
 # day from then on, since the builds of each merge wait for it
 FINAL_DAYS = 2
-# the hours a day a worker may build, as VM_START (the Windows VM) in master.cfg
-# of lammps-buildbot; 24 elsewhere
-WINDOW_HOURS = {'compute-windows': 17}
+# the hours a day a worker may build, as windows_hours (the Windows VM) in master.cfg
+# of lammps/devops; 24 elsewhere
+WINDOW_HOURS = {'windows-0': 17}
 # the hardware of the machines, from the monitor page of the buildbot
 HOSTS_URL = BUILDBOT + '/monitor/hosts.json'
 # results of buildbot: 2 failure, 4 exception, 6 cancelled
@@ -219,13 +219,13 @@ def get(path):
 def pool_of(worker):
     '''the pool of a worker for the busy hours: "gpu" (the GPU machines gpu,
        gpu2, a01, and a02), "cpu" (compute, c01-c08, and rstudio), "vm" (the
-       VMs on compute), or for a machine with builders of its own (amd, amd2,
+       VMs), or for a machine with builders of its own (amd, amd2,
        amd3, pi1, pi2, web, the Macs) its name'''
     if re.fullmatch(r'(gpu|gpu2|a\d\d)-\d+', worker):
         return 'gpu'
     if re.fullmatch(r'(rstudio|compute|c\d\d)-\d+', worker):
         return 'cpu'
-    if worker.startswith('compute-'):
+    if re.fullmatch(r'(macos\d+|freebsd|windows)-\d+', worker):
         return 'vm'
     return worker.rsplit('-', 1)[0]
 

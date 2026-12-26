@@ -104,7 +104,7 @@ CONFIG_DETAILS = {
     'kokkos-cuda-double': 'KOKKOS via CUDA on NVIDIA A100, double precision',
     'kokkos-cuda-mixed': 'KOKKOS via CUDA on NVIDIA A100, mixed precision',
     'kokkos-cuda-single': 'KOKKOS via CUDA on NVIDIA A100, single precision',
-    # the builder intel-mkl
+    # the builder linux-x86-oneapi
     'linux-x86_64-oneapi': 'Intel oneAPI compilers with MKL, including the INTEL'
                            ' package and KOKKOS via OpenMP',
 }
