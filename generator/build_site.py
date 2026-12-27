@@ -723,8 +723,7 @@ def buildbot_card(days, live, today=None):
                  f' not connected</span>' if missing else ', all connected')
         out += (f'<div class="small mt-2"> {live.get("builders", 0)+live.get("pr_builders", 0)} '
                 f'builders  on {live["workers"]} workers{state}</div>')
-    machines = [m for m in live.get('hardware', {}).get('machines', {}).values()
-                if not m.get('master')]
+    machines = list(live.get('hardware', {}).get('machines', {}).values())
     if machines:
         memory = sum(m.get('memory_gib', 0) for m in machines) / 1024
         gpus = sum(m.get('gpus', 0) for m in machines)
