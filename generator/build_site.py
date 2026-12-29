@@ -2316,6 +2316,112 @@ def build_performance_page(datadir, outdir, history, refs):
     with open(os.path.join(outdir, 'performance.html'), 'w') as f:
         f.write(page('Performance benchmarks', body))
 
+TRAFFIC_STALE_DAYS = 14
+TRAFFIC_SITES = (('www', 'Homepage', 'www.lammps.org'),
+                 ('docs', 'Manual', 'docs.lammps.org'),
+                 ('download', 'Downloads', 'download.lammps.org'))
+# the types of visitor (GROUPS in tools/fetch_traffic.py) from the bottom of a
+# bar to its top: people first, since only the lowest part of all bars starts
+# at the same height
+TRAFFIC_GROUPS = (
+    ('people', 'people', 'browsers that also loaded the style sheets of a page;'
+     ' for the downloads, which have no such pages, all browsers'),
+    ('search', 'search engines', 'Google, Bing, Baidu, ...'),
+    ('ai', 'AI crawlers', 'the crawlers of AI companies'),
+    ('other', 'other bots', 'all other programs that say what they are, and'
+     ' searches for security holes'),
+    ('tools', 'scripts, tools', 'curl, wget, Python, Spack, LAMMPS-GUI, ...'),
+    ('unclear', 'unclear', 'programs that do not say what they are, mostly bots'
+     ' that pretend to be a browser, and some returning visitors'),
+)
+
+def short_number(value, base='', digits=3):
+    '''a number in the few digits a card has room for'''
+    if value is None:
+        return '&ndash;'
+    for unit, factor in (('T', 1e12), ('G', 1e9), ('M', 1e6), ('k', 1e3)):
+        if value >= factor:
+            return f'{value / factor:.{digits}g} {unit}{base}'
+    return f'{value}{" " + base if base else ""}'
+
+def traffic_card(traffic, now=None, width=234, height=60):
+    '''dashboard card with the traffic of the web server in the last complete
+       week, per site, and below it one bar per week with the requests to all
+       of these sites, stacked by type of visitor (tools/fetch_traffic.py).
+       the names below the bars are their legend and have the share of
+       each type in the last week'''
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    weeks = traffic['weeks']
+    latest = weeks[-1]
+    columns = traffic['columns']
+
+    everybody = [key for key, _, _ in TRAFFIC_GROUPS]
+
+    def number(site, *names):
+        '''a sum over all types of visitor, None if one of them is unknown'''
+        found = [values[columns.index(name)] for name in names
+                 for values in latest['sites'].get(site, {}).values()]
+        return None if None in found else sum(found)
+
+    monday = datetime.date.fromisoformat(latest['week'])
+    out = '<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">'
+    out += ('<table class="table table-sm table-borderless small mb-1 traffic"><thead><tr>'
+            '<th class="h6 card-title">Web traffic</th>')
+    for _, label, host in TRAFFIC_SITES:
+        out += f'<th class="n"><a href="https://{host}/">{label}</a></th>'
+    out += '</tr></thead><tbody>'
+    rows = (
+        ('visitors', 'different pairs of address and browser or program', '', 'visitors'),
+        ('files', 'pages and other files, without images and style sheets', '', 'pages', 'files'),
+        ('requests', 'all requests', '', 'requests'),
+        ('data', 'data sent', 'B', 'bytes'),
+    )
+    for label, tip, unit, *names in rows:
+        out += f'<tr><td title="{esc(tip)}">{esc(label)}</td>'
+        out += ''.join(f'<td class="n">{short_number(number(site, *names), unit)}</td>'
+                       for site, _, _ in TRAFFIC_SITES)
+        out += '</tr>'
+    out += '</tbody></table>'
+
+    # requests per week and type of visitor, all sites together
+    column = columns.index('requests')
+    totals = [{key: sum(site.get(key, [0] * len(columns))[column]
+                        for site in week['sites'].values())
+               for key in everybody} for week in weeks]
+    sums = [sum(total.values()) for total in totals]
+    top = max(max(sums), 1)
+    pitch = 26
+    barw = width // pitch
+    left = pitch - len(weeks)
+    svg = (f'<svg class="traffic" width="100%" height="{height}" viewBox="0 0 {width} {height}" '
+           f'preserveAspectRatio="none" role="img" aria-label="requests per week of the'
+           f' last {len(weeks)} weeks by type of visitor">')
+    for i, total in enumerate(totals):
+        detail = ', '.join(f'{label} {total[key]:,}' for key, label, _ in TRAFFIC_GROUPS)
+        svg += (f'<g><title>week of {esc(weeks[i]["week"])}: {sums[i]:,} requests'
+                f' ({esc(detail)})</title>')
+        y = height - 1
+        for key in everybody:
+            barh = total[key] / top * (height - 2)
+            y -= barh
+            svg += (f'<rect class="visit-{key}" x="{(left + i) * barw}" y="{y:.2f}" '
+                    f'width="{barw - 2}" height="{barh:.2f}"/>')
+        svg += '</g>'
+    svg += (f'<line x1="0" y1="{height - 0.5}" x2="{width}" y2="{height - 0.5}"/></svg>')
+    out += svg + '<div class="visitors">'
+    for key, label, detail in TRAFFIC_GROUPS:
+        share = 100 * totals[-1][key] / max(sums[-1], 1)
+        out += (f'<span title="{esc(detail)}"><span class="sw visit-{key}"></span>'
+                f'{esc(label)} {share:.0f}%</span>')
+    out += '</div>'
+    out += (f'<div class="text-body-secondary small mt-1">requests per week, last'
+            f' {len(weeks)} weeks, by type of visitor</div>')
+    stale = ''
+    if (now.date() - monday).days - 7 > TRAFFIC_STALE_DAYS:
+        stale = f'no new week of the traffic since that of {latest["week"]}'
+    out += card_footer('', '', f'week of {latest["week"]}', stale)
+    return out + '</div></div></div>'
+
 def build_index(datadir, outdir, summary):
     body = '<hr class="my-4">'
     stale = stale_chain_parts(summary)
@@ -2355,11 +2461,13 @@ def build_index(datadir, outdir, summary):
             body += code_size_card(summary['codesize'])
         if summary.get('nightly'):
             body += nightly_card(summary['nightly'], overdue)
-        body += '</div>'
+    else:
+        body += '<div class="row g-3">'
 
-    # external report summaries (coverage, static analysis)
     external = summary.get('external', {})
-    body += '<div class="row g-3">'
+    if 'traffic' in external:
+        body += traffic_card(external['traffic'])
+    # external report summaries (coverage, static analysis)
     body += '<div class="col-md-6 col-xl-4"><div class="card h-100"><div class="card-body">'
     body += ('<h3 class="h6 card-title"><a href="https://download.lammps.org/coverage/">'
              'Code coverage</a></h3>')

@@ -87,6 +87,7 @@ scripts that talk to GitHub):
     python3 tools/fetch_codesize.py --dry-run   # newest count of the lines of code
     python3 tools/fetch_pushes.py               # pushes to the tested branches
     python3 tools/fetch_docs.py                 # manual build status
+    python3 tools/fetch_traffic.py --dry-run    # weekly traffic of the web server
     python3 tools/fetch_team.py                 # core developer activity
     python3 tools/update_issue.py --repo <owner/repo> --site-url <url> --dry-run
 
@@ -615,6 +616,28 @@ show more than the larger steps, and the groups change by very different
 amounts, so that each strip is scaled to its own largest change. The footer
 turns red when no new week has come in for 14 days. Nothing is reported in the
 status issue.
+
+## Web traffic
+
+`visitor-report.py` in lammps/devops counts the requests in the logs of the
+LAMMPS web server per week, from Monday to Sunday, and sorts them by type of
+visitor. `tools/fetch_traffic.py` makes `data/external/traffic.json` from its
+result, which is not public: only the sums per site and type of visitor are
+taken, for the last 26 weeks, without the names of the programs. The source
+keeps all weeks, so the file is written anew every time and nothing is archived.
+
+The card is a rough overview, and shows unusual traffic. For the homepage, the
+manual, and the download server it has the numbers of the last complete week:
+the visitors (different pairs of address and browser or program), the pages and
+other files they fetched, all of their requests, and the data sent. Below is one
+bar per week with the requests to the three sites, stacked by type of visitor
+(`TRAFFIC_GROUPS`), whose names carry their share of the last week. A browser
+counts as a person only when it also loaded the style sheets or scripts of the
+pages on that day, since many bots pretend to be a browser; those that did not
+are *unclear*. The download server has no such pages, so every browser counts as
+a person there. The requests of our own build machines are left out everywhere.
+The footer turns red when no new week has come in for 14 days. Nothing is
+reported in the status issue.
 
 ## Buildbot
 
