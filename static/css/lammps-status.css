@@ -258,4 +258,19 @@ tr.hidden { display: none; }
    nothing new to run */
 rect.old { opacity: .4; }
 .perf-table td { padding-top: .1rem; padding-bottom: .1rem; }
+/* a line above the first benchmark of every input, while they are in the
+   order of the inputs, and none between those of the same input */
+.perf-table.grouped tbody td { border-bottom-width: 0; }
+.perf-table.grouped tbody tr.first td { border-top: 1px solid var(--bs-border-color); }
+/* the heads that sort a table look like the others, but for an arrow */
+.perf-table th button {
+  padding: 0; border: 0; background: none; color: inherit; font: inherit;
+}
+.perf-table th button:hover { color: var(--lammps-accent); }
+.perf-table th[aria-sort="ascending"] button::after { content: " \2191"; }
+.perf-table th[aria-sort="descending"] button::after { content: " \2193"; }
+/* the example command lines above a table */
+.perf-cmd th { font-weight: 600; }
+.perf-cmd th, .perf-cmd td { padding: 0 1rem .1rem 0; vertical-align: top; }
+.perf-cmd td:first-child { white-space: nowrap; }
 .perf .n { text-align: right; font-variant-numeric: tabular-nums; }

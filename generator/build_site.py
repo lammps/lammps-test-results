@@ -1871,6 +1871,40 @@ PERF_SCALE = 1.0
 # the same for the strips of the single benchmarks on performance.html, whose
 # results move by up to a few percent from one night to the next
 PERF_ENTRY_SCALE = 10
+PERF_API = {'cuda': 'CUDA', 'opencl': 'OpenCL'}
+# clicking the head of a column of the tables of performance.html sorts them
+# by it, the next click the other way around, and "Benchmark" restores the
+# order of the page.  a cell without a number (a failed run) counts as the
+# lowest, so that sorting by "% of ref." has what is worth a look first
+PERF_SORT_JS = '''
+<script>
+document.querySelectorAll('.perf-table').forEach(function (table) {
+  var body = table.tBodies[0], rows = Array.from(body.rows);
+  var heads = Array.from(table.tHead.rows[0].cells);
+  heads.forEach(function (head, column) {
+    var button = head.querySelector('button');
+    if (!button) return;
+    button.addEventListener('click', function () {
+      var down = head.getAttribute('aria-sort') === 'ascending';
+      heads.forEach(function (other) { other.removeAttribute('aria-sort'); });
+      var order = rows.slice();
+      if (column > 0) {
+        var value = function (row) {
+          var number = parseFloat(row.cells[column].textContent);
+          return isNaN(number) ? -Infinity : number;
+        };
+        order.sort(function (a, b) {
+          var x = value(a), y = value(b);
+          return x === y ? 0 : (x < y) === down ? 1 : -1;
+        });
+        head.setAttribute('aria-sort', down ? 'descending' : 'ascending');
+      }
+      table.classList.toggle('grouped', column === 0);
+      order.forEach(function (row) { body.appendChild(row); });
+    });
+  });
+});
+</script>'''
 
 def perf_percent(percent):
     return '&mdash;' if percent is None else f'{percent:.1f}%'
@@ -2050,14 +2084,40 @@ def performance_card(history, machines):
 def perf_layout(entry):
     '''how a benchmark was run, e.g. "4x2", "1x8, 1 GPU", or with the nodes
        of the cluster machine, "2x64x1" (ranks per node)'''
-    text = f'{entry.get("ranks", "?")}x{entry.get("threads", "?")}'
+    # KOKKOS is built for the GPU with its serial backend for the CPU, so it
+    # runs one thread, on some of the cores that are set aside for the run
+    threads = 1 if entry.get('package') == 'kokkos' else entry.get('threads', '?')
+    text = f'{entry.get("ranks", "?")}x{threads}'
     nodes = entry.get('nodes')
     if nodes and isinstance(entry.get('ranks'), int):
-        text = f'{nodes}x{entry["ranks"] // nodes}x{entry.get("threads", "?")}'
+        text = f'{nodes}x{entry["ranks"] // nodes}x{threads}'
     gpus = entry.get('gpus') or 0
     if gpus:
         text += f', {gpus} GPU' + ('s' if gpus > 1 else '')
     return text
+
+def perf_examples(rows):
+    '''a command line for every package (and API) of a category, for the
+       benchmarks (name, entry) in "rows": one that uses both MPI and threads
+       where there is one, and otherwise the kind that most of them are'''
+    groups = {}
+    for name, entry in rows:
+        groups.setdefault((entry.get('package'), entry.get('api')), []).append(entry)
+    out = ''
+    for (_, api), entries in groups.items():
+        kinds = [(perf_layout(entry), entry.get('flags')) for entry in entries]
+        example, kind = max(zip(entries, kinds), key=lambda pair: (
+            pair[0].get('ranks', 1) > 1 and pair[0].get('threads', 1) > 1,
+            kinds.count(pair[1])))
+        command = perfdata.command_line(example)
+        if command:
+            api = f' ({PERF_API[api]})' if api in PERF_API else ''
+            out += (f'<tr><td>{esc(kind[0])}{api}</td>'
+                    f'<td><code>{esc(command)}</code></td></tr>')
+    if not out:
+        return ''
+    return ('<table class="perf-cmd small mb-2"><thead><tr><th>Layout</th>'
+            f'<th>Example command line</th></tr></thead><tbody>{out}</tbody></table>')
 
 def perf_rate(value):
     '''atom-steps per second, as millions'''
@@ -2188,12 +2248,28 @@ def build_performance_page(datadir, outdir, history, refs):
                 (machine, name, entry, value, ratio, change, series,
                  perfdata.reference(refs, machine, name, runid)))
 
+    body += ('<p class="mt-4">In the tables below, the layout 4x2 means 4 MPI processes'
+             ' with 2 threads each, and 2x64x1 means 2 nodes with 64 processes each and'
+             ' 1 thread per process. The name of a benchmark starts with that of its'
+             ' input. The example command lines are without the options that bind the'
+             ' processes to cores and those that set the size of the system and the'
+             ' number of steps; hover a layout for the command line of its benchmark.'
+             ' Click the head of a column to sort by it, e.g. "% of ref." for the'
+             ' slowest first, and "Benchmark" for the original order.</p>')
+
+    def head(label, number=True):
+        '''a column to sort by'''
+        cls = ' class="n"' if number else ''
+        return f'<th{cls}><button type="button">{label}</button></th>'
+
     for key, _, title, detail in perfdata.CATEGORIES:
         if key not in rows:
             continue
         score = history[-1][2].get(key, {})
+        failed = (f' &middot; <span class="delta-bad">{score["failed"]} failed</span>'
+                  if score.get('failed') else '')
         body += (f'<h2 class="h5 mt-4" id="{esc(key)}"><span class="sw cat-{key}"></span>'
-                 f'{esc(title)} &middot; {perf_percent(score.get("percent"))}</h2>')
+                 f'{esc(title)} &middot; {perf_percent(score.get("percent"))}{failed}</h2>')
         # only the runs on two nodes have one on one node to compare with
         paired = any(row[2].get('pair') for row in rows[key])
         body += f'<p class="text-body-secondary small">{esc(detail)}.'
@@ -2202,18 +2278,20 @@ def build_performance_page(datadir, outdir, history, refs):
                      ' on one node of the same night, with the same system or the same'
                      ' atoms per core: hover it for which.')
         body += '</p>'
+        # the benchmarks of one input together, from its smallest system to its
+        # largest.  what is worth a look, the failures and the slowest against
+        # their references, comes first after a click (PERF_SORT_JS)
+        ordered = sorted(rows[key], key=lambda row: (perfdata.deck(row[2]),
+                                                     row[2].get('natoms', 0), row[1]))
+        body += perf_examples([(row[1], row[2]) for row in ordered])
         body += ('<div class="table-responsive"><table class="table table-sm '
-                 'table-striped table-hover align-middle perf-table"><thead><tr>'
-                 '<th>Benchmark</th><th>Machine</th><th>Layout</th>'
-                 '<th class="n">Atoms</th><th class="n">Matom-step/s</th>'
-                 + ('<th class="n">Efficiency</th>' if paired else '') +
-                 '<th class="n">Reference</th><th class="n">% of ref.</th>'
-                 '<th class="n">vs. previous</th><th>Last nights</th>'
-                 '</tr></thead><tbody>')
-        # the failures first, then the slowest against its reference: what
-        # is worth a look comes first
-        ordered = sorted(rows[key], key=lambda row: (row[3] is not None,
-                                                     row[4] if row[4] else 0, row[1]))
+                 'table-hover align-middle perf-table grouped"><thead><tr>'
+                 + head('Benchmark', False) + '<th>Machine</th><th>Layout</th>'
+                 + head('Atoms') + head('Matom-step/s')
+                 + (head('Efficiency') if paired else '') + head('Reference')
+                 + head('% of ref.') + head('vs. previous') +
+                 '<th>Last nights</th></tr></thead><tbody>')
+        before = None
         for machine, name, entry, value, ratio, change, series, ref in ordered:
             percent = (f'{100 * ratio:.1f}%' if ratio
                        else status_chip('failed') if value is None else '&mdash;')
@@ -2222,14 +2300,18 @@ def build_performance_page(datadir, outdir, history, refs):
             if paired:
                 run = perfdata.load_run(datadir, machine, newest[machine][0])
                 scaling = perf_efficiency(run['entries'], name)
-            body += (f'<tr><td><code>{esc(name)}</code></td><td>{esc(machine)}</td>'
-                     f'<td>{esc(perf_layout(entry))}</td>'
+            first = ' class="first"' if perfdata.deck(entry) != before else ''
+            before = perfdata.deck(entry)
+            body += (f'<tr{first}><td><code>{esc(name)}</code></td><td>{esc(machine)}</td>'
+                     f'<td title="{esc(perfdata.command_line(entry))}">'
+                     f'{esc(perf_layout(entry))}</td>'
                      f'<td class="n">{entry.get("natoms", "&mdash;")}</td>'
                      f'<td class="n">{perf_rate(value)}</td>{scaling}'
                      f'<td class="n">{perf_rate(ref)}</td>'
                      f'<td class="n">{percent}</td><td class="n">{moved}</td>'
                      f'<td>{perf_entry_strip(series)}</td></tr>')
         body += '</tbody></table></div>'
+    body += PERF_SORT_JS
 
     with open(os.path.join(outdir, 'performance.html'), 'w') as f:
         f.write(page('Performance benchmarks', body))

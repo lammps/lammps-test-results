@@ -538,8 +538,17 @@ release every six weeks or so there are at most two. `performance.html`
 draws the same charts at a readable size, lists the latest run of each
 machine with its build and hardware, and every benchmark with its latest
 result, its reference, the change since the run before, and its own history,
-in a strip that goes to 10% (`PERF_ENTRY_SCALE`), the failures and the slowest
-first. The table of the runs on two nodes also has their parallel efficiency:
+in a strip that goes to 10% (`PERF_ENTRY_SCALE`). The benchmarks of one input
+are listed together, from its smallest system to its largest. A click on the
+head of a column sorts the table by it: "% of ref." has the failures and the
+slowest first, and "Benchmark" restores the order of the page. Above each table
+is an example command line for every package in it, and hovering a layout shows
+the one of that benchmark. They are made from the results
+(`perfdata.command_line()`) with the same options as in `lammps()` of
+`master/benchmarks/run.py` in lammps/devops: a new package or option there needs
+the same change here. The layout of the KOKKOS/CUDA runs says one thread, since
+KOKKOS uses only one on the CPU there, while the results give the four cores
+that are set aside for each run. The table of the runs on two nodes also has their parallel efficiency:
 the rate per node relative to that of the run on one node in the same results,
 either of the same system or with the same atoms per core.
 `api/summary.json` carries the newest night under `performance`.

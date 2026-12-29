@@ -160,6 +160,43 @@ def entry_value(entry):
     samples = [value for value in entry.get('samples', []) if value]
     return max(samples) if samples else None
 
+def deck(entry):
+    '''the name of the input deck of a benchmark, without "in." and the folder
+       it is in: the same for all sizes, precisions, packages, and layouts'''
+    return entry.get('input', '').rpartition('/')[2]
+
+def command_line(entry):
+    '''the command line of LAMMPS for a benchmark, with the options that
+       run.py of the benchmarks (master/benchmarks/ in lammps/devops) sets for
+       its package and layout.  left out are those that bind the processes to
+       cores, name the log file, and set the size of the system and the number
+       of steps (-var).  empty for a package that is not in the table below'''
+    ranks, threads = entry.get('ranks'), entry.get('threads')
+    gpus, flags = entry.get('gpus', 0), entry.get('flags', '')
+    package_kokkos = f' -pk kokkos {flags}' if flags else ''
+    package_intel = f'-sf intel -pk intel 0 mode {entry.get("precision")} omp {threads}'
+    options = {
+        'none': '',
+        'opt': '-sf opt',
+        'omp': f'-sf omp -pk omp {threads} {flags}',
+        'kokkos-omp': f'-k on t {threads} -sf kk{package_kokkos}',
+        'kokkos': f'-k on g {gpus} -sf kk{package_kokkos}',
+        'gpu': f'-sf gpu -pk gpu {gpus} omp {threads} {flags}',
+        'intel': package_intel,
+        'intel-lrt': f'{package_intel} lrt yes',
+    }.get(entry.get('package'))
+    if options is None or not ranks or not threads:
+        return ''
+    nodes, mpirun = entry.get('nodes', 1), ''
+    if nodes > 1:
+        each = ranks // nodes
+        hosts = ','.join(f'node{i + 1}:{each * threads}' for i in range(nodes))
+        mpirun = (f'mpirun --host {hosts} -np {ranks} --map-by'
+                  f' ppr:{each}:node:PE={threads}')
+    elif ranks > 1:
+        mpirun = f'mpirun -np {ranks}'
+    return ' '.join(f'{mpirun} lmp {options} -in in.{deck(entry)}'.split())
+
 def efficiency(entries, name):
     '''the parallel efficiency of a benchmark on several nodes: its
        atom-steps/s per node over those of its "pair" in the same run, the
