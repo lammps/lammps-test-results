@@ -1,13 +1,13 @@
 {
   "metadata": {
     "title": "Performance cluster",
-    "generated": "2026-12-30T07:40:40Z",
+    "generated": "2026-12-30T12:36:09Z",
     "properties": {
       "compiler": "Compiler: GNU C++ 14.4.1 20260724 (Red Hat 14.4.1-5) with OpenMP 4.5",
       "operating_system": "OS: Linux \"Rocky Linux 10.3 (Red Quartz)\" 6.12.0-264.29.1.el10_3.x86_64 x86_64",
       "mpi": "MPI v3.1: Open MPI v5.0.9, package: Open MPI mockbuild@fd351990fdf44b9db56eaac30e1371bd Distribution, ident: 5.0.9, repo rev: v5.0.9, Oct 30, 2025",
       "cpu": "2x AMD EPYC 7543 32-Core Processor per node",
-      "network": "InfiniBand HDR between the nodes: 0.95 us for 8 bytes (osu_latency), 24679.31 MB/s for 4 MiB (osu_bw)"
+      "network": "InfiniBand HDR between the nodes: 0.94 us for 8 bytes (osu_latency), 24674.2 MB/s for 4 MiB (osu_bw)"
     },
     "branch": "develop",
     "version": "patch_13Nov2026-525-g721b3d5d37",
@@ -30,10 +30,10 @@
       "natoms": 256000,
       "steps": 25000,
       "samples": [
-        83939000.0
+        84233000.0
       ],
       "status": "ok",
-      "other_cpu": 0.37
+      "other_cpu": 0.36
     },
     "lj-256k-double-cpu-2x64x1": {
       "category": "two-node",
@@ -50,7 +50,7 @@
       "natoms": 256000,
       "steps": 45000,
       "samples": [
-        153613000.0
+        153515000.0
       ],
       "status": "ok",
       "other_cpu": 0.38,
@@ -71,10 +71,10 @@
       "natoms": 2048000,
       "steps": 4000,
       "samples": [
-        111602000.0
+        113614000.0
       ],
       "status": "ok",
-      "other_cpu": 0.4
+      "other_cpu": 0.39
     },
     "lj-4M-double-cpu-2x64x1": {
       "category": "two-node",
@@ -91,10 +91,10 @@
       "natoms": 4096000,
       "steps": 4000,
       "samples": [
-        227802000.0
+        228134000.0
       ],
       "status": "ok",
-      "other_cpu": 0.41,
+      "other_cpu": 0.42,
       "pair": "lj-2M-double-cpu-1x64x1"
     },
     "lj-2M-double-cpu-2x64x1": {
@@ -112,7 +112,7 @@
       "natoms": 2048000,
       "steps": 8000,
       "samples": [
-        200587000.0
+        200398000.0
       ],
       "status": "ok",
       "other_cpu": 0.38,
@@ -133,7 +133,7 @@
       "natoms": 16384000,
       "steps": 530,
       "samples": [
-        107104000.0
+        107759000.0
       ],
       "status": "ok",
       "other_cpu": 0.38
@@ -153,10 +153,10 @@
       "natoms": 32768000,
       "steps": 530,
       "samples": [
-        215916000.0
+        216239000.0
       ],
       "status": "ok",
-      "other_cpu": 0.37,
+      "other_cpu": 0.38,
       "pair": "lj-16M-double-cpu-1x64x1"
     },
     "lj-16M-double-cpu-2x64x1": {
@@ -174,10 +174,10 @@
       "natoms": 16384000,
       "steps": 1050,
       "samples": [
-        223348000.0
+        223580000.0
       ],
       "status": "ok",
-      "other_cpu": 0.38,
+      "other_cpu": 0.37,
       "pair": "lj-16M-double-cpu-1x64x1"
     },
     "rhodo-1M-double-cpu-1x64x1": {
@@ -195,10 +195,10 @@
       "natoms": 1024000,
       "steps": 550,
       "samples": [
-        7509000.0
+        7535000.0
       ],
       "status": "ok",
-      "other_cpu": 0.37
+      "other_cpu": 0.36
     },
     "rhodo-2M-double-cpu-2x64x1": {
       "category": "two-node",
@@ -215,7 +215,7 @@
       "natoms": 2048000,
       "steps": 520,
       "samples": [
-        14528000.0
+        14511000.0
       ],
       "status": "ok",
       "other_cpu": 0.36,
@@ -236,10 +236,10 @@
       "natoms": 1024000,
       "steps": 1000,
       "samples": [
-        13722000.0
+        13718000.0
       ],
       "status": "ok",
-      "other_cpu": 0.36,
+      "other_cpu": 0.37,
       "pair": "rhodo-1M-double-cpu-1x64x1"
     },
     "rhodo-8M-double-cpu-1x64x1": {
@@ -257,10 +257,10 @@
       "natoms": 8192000,
       "steps": 70,
       "samples": [
-        8659000.0
+        8713000.0
       ],
       "status": "ok",
-      "other_cpu": 0.39
+      "other_cpu": 0.4
     },
     "rhodo-16M-double-cpu-2x64x1": {
       "category": "two-node",
@@ -276,9 +276,11 @@
       "gpus": 0,
       "natoms": 16384000,
       "steps": 70,
-      "samples": [],
-      "status": "failed",
-      "other_cpu": 0.06,
+      "samples": [
+        16917000.0
+      ],
+      "status": "ok",
+      "other_cpu": 0.4,
       "pair": "rhodo-8M-double-cpu-1x64x1"
     },
     "rhodo-8M-double-cpu-2x64x1": {
@@ -296,10 +298,10 @@
       "natoms": 8192000,
       "steps": 130,
       "samples": [
-        16871000.0
+        16825000.0
       ],
       "status": "ok",
-      "other_cpu": 0.4,
+      "other_cpu": 0.39,
       "pair": "rhodo-8M-double-cpu-1x64x1"
     },
     "lj-2M-double-kokkos-omp-1x16x4": {
@@ -317,10 +319,10 @@
       "natoms": 2048000,
       "steps": 4400,
       "samples": [
-        120086000.0
+        119399000.0
       ],
       "status": "ok",
-      "other_cpu": 0.38
+      "other_cpu": 0.39
     },
     "lj-4M-double-kokkos-omp-2x16x4": {
       "category": "two-node",
@@ -337,10 +339,10 @@
       "natoms": 4096000,
       "steps": 4400,
       "samples": [
-        241804000.0
+        240575000.0
       ],
       "status": "ok",
-      "other_cpu": 0.41,
+      "other_cpu": 0.4,
       "pair": "lj-2M-double-kokkos-omp-1x16x4"
     },
     "lj-16M-double-kokkos-omp-1x16x4": {
@@ -358,10 +360,10 @@
       "natoms": 16384000,
       "steps": 530,
       "samples": [
-        108222000.0
+        108339000.0
       ],
       "status": "ok",
-      "other_cpu": 0.39
+      "other_cpu": 0.4
     },
     "lj-32M-double-kokkos-omp-2x16x4": {
       "category": "two-node",
@@ -378,10 +380,10 @@
       "natoms": 32768000,
       "steps": 530,
       "samples": [
-        210770000.0
+        212254000.0
       ],
       "status": "ok",
-      "other_cpu": 0.39,
+      "other_cpu": 0.42,
       "pair": "lj-16M-double-kokkos-omp-1x16x4"
     },
     "rhodo-1M-double-omp-1x16x4": {
@@ -399,10 +401,10 @@
       "natoms": 1024000,
       "steps": 600,
       "samples": [
-        8386000.0
+        8407000.0
       ],
       "status": "ok",
-      "other_cpu": 0.33
+      "other_cpu": 0.32
     },
     "rhodo-2M-double-omp-2x16x4": {
       "category": "two-node",
@@ -419,10 +421,10 @@
       "natoms": 2048000,
       "steps": 600,
       "samples": [
-        16011000.0
+        16064000.0
       ],
       "status": "ok",
-      "other_cpu": 0.32,
+      "other_cpu": 0.31,
       "pair": "rhodo-1M-double-omp-1x16x4"
     },
     "rhodo-8M-double-omp-1x16x4": {
@@ -440,10 +442,10 @@
       "natoms": 8192000,
       "steps": 75,
       "samples": [
-        9046000.0
+        9042000.0
       ],
       "status": "ok",
-      "other_cpu": 0.37
+      "other_cpu": 0.36
     },
     "rhodo-16M-double-omp-2x16x4": {
       "category": "two-node",
@@ -460,10 +462,10 @@
       "natoms": 16384000,
       "steps": 75,
       "samples": [
-        17793000.0
+        17742000.0
       ],
       "status": "ok",
-      "other_cpu": 0.36,
+      "other_cpu": 0.35,
       "pair": "rhodo-8M-double-omp-1x16x4"
     }
   }
